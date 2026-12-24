@@ -101,15 +101,11 @@ program
   });
 
 /**
- * Main function that runs the wrapped command
- *
- * WHY we use spawn() instead of exec():
- * - spawn() streams output in real-time (better UX)
- * - exec() buffers everything (user waits too long)
+ * Check the chosen AI provider and return the function that explains an error:
+ * it prints the explanation and saves it to the history
  */
-async function runCommand(command, args, options) {
+async function createExplainer(options) {
   const formatter = new Formatter();
-  const output = new OutputAnalyzer(new ErrorListener());
   const history = new HistoryService();
 
   const provider = (options.provider || CONFIG.provider).toLowerCase();
@@ -127,6 +123,30 @@ async function runCommand(command, args, options) {
       printSetupHelp(provider, options.model);
     }
   }
+
+  return async ({ text, analysis }, command) => {
+    console.log(''); // Blank line for readability
+
+    let explanation = analysis.localExplanation;
+    if (aiAvailable) {
+      explanation = await explainWithAI(text, analysis, aiService, formatter);
+    } else {
+      formatter.printPatternExplanation(analysis);
+    }
+    try { history.saveError({ ...analysis, fullText: text }, explanation, command); } catch {}
+  };
+}
+
+/**
+ * Main function that runs the wrapped command
+ *
+ * WHY we use spawn() instead of exec():
+ * - spawn() streams output in real-time (better UX)
+ * - exec() buffers everything (user waits too long)
+ */
+async function runCommand(command, args, options) {
+  const output = new OutputAnalyzer(new ErrorListener());
+  const explainError = await createExplainer(options);
 
   // stdio: ['inherit', 'pipe', 'pipe'] means:
   // - stdin: inherited (user can type input)
@@ -149,16 +169,7 @@ async function runCommand(command, args, options) {
     if (last !== undefined && Date.now() - last < CONFIG.repeatAfterMs) return;
     explainedAt.set(signature, Date.now());
 
-    const { text, analysis } = found;
-    console.log(''); // Blank line for readability
-
-    let explanation = analysis.localExplanation;
-    if (aiAvailable) {
-      explanation = await explainWithAI(text, analysis, aiService, formatter);
-    } else {
-      formatter.printPatternExplanation(analysis);
-    }
-    try { history.saveError({ ...analysis, fullText: text }, explanation, [command, ...args].join(' ')); } catch {}
+    await explainError(found, [command, ...args].join(' '));
   };
 
   // Servers and watchers never exit, so explain their errors while they run,
