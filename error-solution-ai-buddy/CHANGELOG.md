@@ -5,6 +5,8 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and
 
 ## [Unreleased]
 
+## [1.3.0] - 2026-12-24
+
 ### Added
 - Pipe input: `npm run build 2>&1 | errbuddy` or `errbuddy < error.log` explains the error in the text.
 - When an error comes back, you're told how often you've seen it and how to open the last one. Without AI, an explanation saved earlier is shown again.
@@ -88,7 +90,8 @@ First release on npm.
 - Local error history in `~/.errbuddy/history.json`.
 - Options `--model`, `--offline` and `--no-ai`, and the `examples` and `config` commands.
 
-[Unreleased]: https://github.com/sithija-jayasinghe/error-solution-ai-buddy/compare/v1.2.2...HEAD
+[Unreleased]: https://github.com/sithija-jayasinghe/error-solution-ai-buddy/compare/v1.3.0...HEAD
+[1.3.0]: https://github.com/sithija-jayasinghe/error-solution-ai-buddy/compare/v1.2.2...v1.3.0
 [1.2.2]: https://github.com/sithija-jayasinghe/error-solution-ai-buddy/compare/v1.2.1...v1.2.2
 [1.2.1]: https://github.com/sithija-jayasinghe/error-solution-ai-buddy/compare/v1.2.0...v1.2.1
 [1.2.0]: https://github.com/sithija-jayasinghe/error-solution-ai-buddy/compare/v1.1.1...v1.2.0
