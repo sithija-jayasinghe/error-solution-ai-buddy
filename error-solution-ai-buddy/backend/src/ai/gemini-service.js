@@ -16,7 +16,7 @@
  * SETUP:
  * 1. Create a key: https://aistudio.google.com/apikey
  * 2. export GEMINI_API_KEY="your-key"
- * 3. errbuddy --provider gemini node app.js
+ * 3. error-solution-ai-buddy --provider gemini node app.js
  */
 
 import { SYSTEM_PROMPT, buildPrompt, parseResponse } from './prompt.js';

@@ -84,21 +84,21 @@ chalk.cyan('text')  // → Works in all color terminals
 
 ```powershell
 # Create an alias for faster typing
-function eb { errbuddy $args }
+function eb { error-solution-ai-buddy $args }
 
 # Add to your $PROFILE for persistence
 notepad $PROFILE
-# Add: function eb { errbuddy $args }
+# Add: function eb { error-solution-ai-buddy $args }
 ```
 
 ### Bash (macOS/Linux)
 
 ```bash
 # Create an alias
-alias eb='errbuddy'
+alias eb='error-solution-ai-buddy'
 
 # Add to ~/.bashrc or ~/.zshrc for persistence
-echo "alias eb='errbuddy'" >> ~/.bashrc
+echo "alias eb='error-solution-ai-buddy'" >> ~/.bashrc
 source ~/.bashrc
 ```
 
@@ -106,11 +106,11 @@ source ~/.bashrc
 
 ```zsh
 # Add to ~/.zshrc
-alias eb='errbuddy'
+alias eb='error-solution-ai-buddy'
 
 # Or create a function that wraps common commands
-node() { errbuddy node "$@" }
-npm() { errbuddy npm "$@" }
+node() { error-solution-ai-buddy node "$@" }
+npm() { error-solution-ai-buddy npm "$@" }
 ```
 
 ## Exit Codes
@@ -118,12 +118,12 @@ npm() { errbuddy npm "$@" }
 Error Buddy preserves exit codes from your command:
 
 ```bash
-$ errbuddy node working-app.js
+$ error-solution-ai-buddy node working-app.js
 # Output here
 $ echo $?
 0
 
-$ errbuddy node broken-app.js
+$ error-solution-ai-buddy node broken-app.js
 # Error + explanation here
 $ echo $?
 1
@@ -184,9 +184,9 @@ The ~100ms startup is Node.js loading. For long-running processes (servers, buil
 ### "Command not found"
 
 ```bash
-# Check if errbuddy is installed
-which errbuddy  # Unix
-where errbuddy  # Windows
+# Check if error-solution-ai-buddy is installed
+which error-solution-ai-buddy  # Unix
+where error-solution-ai-buddy  # Windows
 
 # If not found, reinstall:
 npm link  # In the project directory
@@ -196,10 +196,10 @@ npm link  # In the project directory
 
 ```bash
 # Force color mode
-errbuddy --color node app.js
+error-solution-ai-buddy --color node app.js
 
 # Or set environment variable
-FORCE_COLOR=1 errbuddy node app.js
+FORCE_COLOR=1 error-solution-ai-buddy node app.js
 ```
 
 ### Output is garbled
@@ -208,7 +208,7 @@ Some programs detect they're not in a real TTY and change output format. Try:
 
 ```bash
 # Force TTY mode (if available in your terminal)
-script -q /dev/null errbuddy node app.js  # Unix
+script -q /dev/null error-solution-ai-buddy node app.js  # Unix
 ```
 
 ### Interactive programs not working
@@ -217,9 +217,9 @@ If a program needs interactive input (like `npm init`):
 
 ```bash
 # This should work (stdin is inherited)
-errbuddy npm init
+error-solution-ai-buddy npm init
 
-# If issues, run without errbuddy for interactive setup
+# If issues, run without error-solution-ai-buddy for interactive setup
 npm init
 ```
 
@@ -235,7 +235,7 @@ preexec() {
   # Only wrap certain commands
   case "$1" in
     node*|npm*|java*|dotnet*)
-      eval "errbuddy $1"
+      eval "error-solution-ai-buddy $1"
       return 1  # Don't run original
       ;;
   esac
@@ -252,10 +252,10 @@ Set-PSReadLineKeyHandler -Key Enter -ScriptBlock {
   
   if ($line -match '^(node|npm|java|dotnet)') {
     [Microsoft.PowerShell.PSConsoleReadLine]::RevertLine()
-    [Microsoft.PowerShell.PSConsoleReadLine]::Insert("errbuddy $line")
+    [Microsoft.PowerShell.PSConsoleReadLine]::Insert("error-solution-ai-buddy $line")
   }
   [Microsoft.PowerShell.PSConsoleReadLine]::AcceptLine()
 }
 ```
 
-⚠️ **Warning:** Auto-wrapping can have unintended side effects. The explicit `errbuddy` prefix is recommended.
+⚠️ **Warning:** Auto-wrapping can have unintended side effects. The explicit `error-solution-ai-buddy` prefix is recommended.

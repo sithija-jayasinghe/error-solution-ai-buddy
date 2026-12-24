@@ -1,41 +1,43 @@
 <div align="center">
 
-# errbuddy
+# error-solution-ai-buddy
 
 **Plain-English explanations for errors, right in your terminal.**
 
-Stop copying stack traces into a browser. Prefix your command with `errbuddy` and get *what* went wrong, *why*, and *how to fix it* — from an AI model that runs on your own machine.
+Stop copying stack traces into a browser. Prefix your command with `error-solution-ai-buddy` and get *what* went wrong, *why*, and *how to fix it* — from an AI model that runs on your own machine.
 
 [![npm version](https://img.shields.io/npm/v/error-solution-ai-buddy?color=cb3837&logo=npm)](https://www.npmjs.com/package/error-solution-ai-buddy)
 [![npm downloads](https://img.shields.io/npm/dm/error-solution-ai-buddy)](https://www.npmjs.com/package/error-solution-ai-buddy)
-[![GitHub release](https://img.shields.io/github/v/release/sithija-jayasinghe/errbuddy?logo=github)](https://github.com/sithija-jayasinghe/errbuddy/releases)
+[![GitHub release](https://img.shields.io/github/v/release/sithija-jayasinghe/error-solution-ai-buddy?logo=github)](https://github.com/sithija-jayasinghe/error-solution-ai-buddy/releases)
 ![Node](https://img.shields.io/badge/node-%3E%3D18-339933?logo=node.js&logoColor=white)
 ![AI](https://img.shields.io/badge/AI-local%20via%20Ollama-black)
-[![License: MIT](https://img.shields.io/badge/license-MIT-blue.svg)](https://github.com/sithija-jayasinghe/errbuddy/blob/main/error-solution-ai-buddy/LICENSE)
+[![License: MIT](https://img.shields.io/badge/license-MIT-blue.svg)](https://github.com/sithija-jayasinghe/error-solution-ai-buddy/blob/main/error-solution-ai-buddy/LICENSE)
 
 </div>
 
 <p align="center">
-  <img src="https://raw.githubusercontent.com/sithija-jayasinghe/errbuddy/main/error-solution-ai-buddy/docs/demo.gif" alt="errbuddy --provider gemini node app.js: a TypeError appears, Gemini is asked for an explanation, and a box explains what went wrong, why, and how to fix it" width="760">
+  <img src="https://raw.githubusercontent.com/sithija-jayasinghe/error-solution-ai-buddy/main/error-solution-ai-buddy/docs/demo.gif" alt="errbuddy --provider gemini node app.js: a TypeError appears, Gemini is asked for an explanation, and a box explains what went wrong, why, and how to fix it" width="760">
 </p>
 
-## Why errbuddy
+## Why error-solution-ai-buddy
 
-When an error shows up, most of us copy it, open a browser, paste it into a search engine or chatbot, read, switch back, and lose our train of thought. errbuddy removes every one of those steps.
+When an error shows up, most of us copy it, open a browser, paste it into a search engine or chatbot, read, switch back, and lose our train of thought. error-solution-ai-buddy removes every one of those steps.
 
 - **Zero context switching.** The explanation appears right under the error.
 - **Private by default.** The AI runs locally through [Ollama](https://ollama.com). Your code and errors never leave your computer.
 - **No room for a local model? Use the cloud.** Bring a free [Gemini](https://aistudio.google.com/apikey) API key instead. Opt-in only.
-- **Free.** Both AI options are free. No accounts with errbuddy, no usage limits from us.
-- **Works offline, and without AI.** If no AI is available, errbuddy falls back to built-in explanations for common errors.
+- **Free.** Both AI options are free. No accounts with error-solution-ai-buddy, no usage limits from us.
+- **Works offline, and without AI.** If no AI is available, error-solution-ai-buddy falls back to built-in explanations for common errors.
 - **Drop-in.** Your program runs exactly as before: same output, same input, same exit code.
 
 ## Quick start
 
 ```bash
 npm install -g error-solution-ai-buddy
-errbuddy node app.js
+error-solution-ai-buddy node app.js
 ```
+
+Prefer something shorter? `errbuddy` is a built-in alias for the same command: `errbuddy node app.js`.
 
 That's it. You'll get pattern-based explanations straight away.
 
@@ -58,7 +60,7 @@ Pick whichever suits your machine:
    ```
 3. Make sure Ollama is running: open the Ollama app, or run `ollama serve`
 
-The next time you run `errbuddy`, it detects Ollama automatically. If the default model isn't installed but another one is, errbuddy uses that instead.
+The next time you run `error-solution-ai-buddy`, it detects Ollama automatically. If the default model isn't installed but another one is, error-solution-ai-buddy uses that instead.
 
 **Option B: Cloud with Gemini**
 
@@ -69,20 +71,20 @@ The next time you run `errbuddy`, it detects Ollama automatically. If the defaul
    ```
 3. Run with the Gemini provider:
    ```bash
-   errbuddy --provider gemini node app.js
+   error-solution-ai-buddy --provider gemini node app.js
    ```
 
-To make Gemini your default, also set `export ERRBUDDY_PROVIDER=gemini`. The free tier has rate limits; if you hit one, errbuddy falls back to pattern matching and tells you why.
+To make Gemini your default, also set `export ERRBUDDY_PROVIDER=gemini`. The free tier has rate limits; if you hit one, error-solution-ai-buddy falls back to pattern matching and tells you why.
 
 ## Usage
 
-Put `errbuddy` in front of the command you normally run:
+Put `error-solution-ai-buddy` in front of the command you normally run:
 
 ```bash
-errbuddy node app.js        # instead of: node app.js
-errbuddy npm start          # instead of: npm start
-errbuddy java MyApp         # instead of: java MyApp
-errbuddy dotnet run         # instead of: dotnet run
+error-solution-ai-buddy node app.js        # instead of: node app.js
+error-solution-ai-buddy npm start          # instead of: npm start
+error-solution-ai-buddy java MyApp         # instead of: java MyApp
+error-solution-ai-buddy dotnet run         # instead of: dotnet run
 ```
 
 ### Options
@@ -98,15 +100,15 @@ errbuddy dotnet run         # instead of: dotnet run
 
 | Command | What it does |
 |---|---|
-| `errbuddy examples` | Show usage examples |
-| `errbuddy config` | Show the current provider, model and whether an API key is set |
+| `error-solution-ai-buddy examples` | Show usage examples |
+| `error-solution-ai-buddy config` | Show the current provider, model and whether an API key is set |
 
 | Environment variable | What it does |
 |---|---|
 | `GEMINI_API_KEY` | Your Gemini API key (only needed for `--provider gemini`) |
 | `ERRBUDDY_PROVIDER` | Default provider when `--provider` isn't given (`ollama` or `gemini`) |
 
-> Put errbuddy's own options **before** your command: `errbuddy --model llama3.2 node app.js`. Anything after the command is passed straight through to it.
+> Put error-solution-ai-buddy's own options **before** your command: `error-solution-ai-buddy --model llama3.2 node app.js`. Anything after the command is passed straight through to it.
 
 ## Supported languages
 
@@ -116,12 +118,12 @@ errbuddy dotnet run         # instead of: dotnet run
 | Java | `NullPointerException`, `ArrayIndexOutOfBoundsException`, `ClassNotFoundException`, compile errors |
 | C# / .NET | `NullReferenceException`, `IndexOutOfRangeException`, `CSxxxx` compiler errors |
 
-With AI enabled, errbuddy can explain other errors too; pattern matching covers the cases above.
+With AI enabled, error-solution-ai-buddy can explain other errors too; pattern matching covers the cases above.
 
 ## How it works
 
 ```text
-errbuddy node app.js
+error-solution-ai-buddy node app.js
         │
         ▼
  Runs your command ──► stdout is shown as normal
@@ -140,12 +142,12 @@ errbuddy node app.js
  Formatted explanation printed under the error, then your exit code is returned
 ```
 
-Want the design reasoning? See [architecture](https://github.com/sithija-jayasinghe/errbuddy/blob/main/error-solution-ai-buddy/docs/architecture.md) and [design decisions](https://github.com/sithija-jayasinghe/errbuddy/blob/main/error-solution-ai-buddy/docs/decisions.md).
+Want the design reasoning? See [architecture](https://github.com/sithija-jayasinghe/error-solution-ai-buddy/blob/main/error-solution-ai-buddy/docs/architecture.md) and [design decisions](https://github.com/sithija-jayasinghe/error-solution-ai-buddy/blob/main/error-solution-ai-buddy/docs/decisions.md).
 
 ## Privacy
 
 - By default the AI runs **100% locally** through Ollama. Nothing is sent to the cloud.
-- The cloud provider is **opt-in only**: errbuddy talks to Gemini only when you pass `--provider gemini` or set `ERRBUDDY_PROVIDER=gemini`. In that mode the sanitized error text is sent to Google's Gemini API and is handled under [Google's terms](https://ai.google.dev/gemini-api/terms) (on the free tier, Google may use it to improve its products).
+- The cloud provider is **opt-in only**: error-solution-ai-buddy talks to Gemini only when you pass `--provider gemini` or set `ERRBUDDY_PROVIDER=gemini`. In that mode the sanitized error text is sent to Google's Gemini API and is handled under [Google's terms](https://ai.google.dev/gemini-api/terms) (on the free tier, Google may use it to improve its products).
 - Your API key is read from `GEMINI_API_KEY` and sent in a request header, never in a URL or command-line argument.
 - Before an error reaches the model, absolute file paths (`/Users/...`, `C:\Users\...`) are replaced with `[path]` and values that look like API keys, tokens or passwords are replaced with `[REDACTED]`.
 - No telemetry, no analytics, no account.
@@ -153,7 +155,7 @@ Want the design reasoning? See [architecture](https://github.com/sithija-jayasin
 
 ## VS Code extension
 
-The repo also includes an Error Buddy extension for VS Code that explains errors from the integrated terminal or from selected text. It isn't on the Marketplace yet. To try it, install [`error-buddy-1.0.0.vsix`](https://github.com/sithija-jayasinghe/errbuddy/tree/main/error-solution-ai-buddy/extension) with **Extensions → … → Install from VSIX**.
+The repo also includes an Error Buddy extension for VS Code that explains errors from the integrated terminal or from selected text. It isn't on the Marketplace yet. To try it, install [`error-buddy-1.0.0.vsix`](https://github.com/sithija-jayasinghe/error-solution-ai-buddy/tree/main/error-solution-ai-buddy/extension) with **Extensions → … → Install from VSIX**.
 
 Commands: *Explain Selected Error*, *Explain Last Terminal Error*, *Toggle Auto-Explain*, *Open Error Buddy Terminal*, *Show Error History*.
 
@@ -165,7 +167,7 @@ Commands: *Explain Selected Error*, *Explain Last Terminal Error*, *Toggle Auto-
 3. Make sure you have a model: `ollama pull qwen2.5:0.5b`
 
 **"GEMINI_API_KEY is not set"**
-Create a key at [aistudio.google.com/apikey](https://aistudio.google.com/apikey) and run `export GEMINI_API_KEY="your-key"` in the same terminal. Check with `errbuddy config`.
+Create a key at [aistudio.google.com/apikey](https://aistudio.google.com/apikey) and run `export GEMINI_API_KEY="your-key"` in the same terminal. Check with `error-solution-ai-buddy config`.
 
 **"Gemini rejected the API key" / "rate limit reached"**
 Double-check the key (no extra spaces or quotes). Rate limits on the free tier reset after a minute.
@@ -173,17 +175,17 @@ Double-check the key (no extra spaces or quotes). Rate limits on the free tier r
 **The AI explanation timed out**
 Your machine may be busy or the model too large. Use the default `qwen2.5:0.5b`, or run with `--offline`.
 
-**`errbuddy: command not found`**
+**`error-solution-ai-buddy: command not found`**
 Restart your terminal. If it still fails, check that npm's global bin folder is on your `PATH` (`npm prefix -g` shows where it is).
 
 ## Development
 
 ```bash
-git clone https://github.com/sithija-jayasinghe/errbuddy.git
-cd errbuddy/error-solution-ai-buddy
+git clone https://github.com/sithija-jayasinghe/error-solution-ai-buddy.git
+cd error-solution-ai-buddy/error-solution-ai-buddy
 npm install
 npm test          # 86 tests, Node's built-in test runner
-npm link          # use your local copy as the global `errbuddy`
+npm link          # use your local copy as the global command
 ```
 
 ```text
@@ -204,7 +206,7 @@ error-solution-ai-buddy/
 
 ### Releasing
 
-Every version is listed in [CHANGELOG.md](https://github.com/sithija-jayasinghe/errbuddy/blob/main/error-solution-ai-buddy/CHANGELOG.md) and on the [Releases page](https://github.com/sithija-jayasinghe/errbuddy/releases).
+Every version is listed in [CHANGELOG.md](https://github.com/sithija-jayasinghe/error-solution-ai-buddy/blob/main/error-solution-ai-buddy/CHANGELOG.md) and on the [Releases page](https://github.com/sithija-jayasinghe/error-solution-ai-buddy/releases).
 
 1. Move the notes under `## [Unreleased]` in `CHANGELOG.md` into a new `## [x.y.z] - YYYY-MM-DD` section.
 2. Bump the version: `npm version patch` (or `minor` / `major`) inside `error-solution-ai-buddy/`.
@@ -218,13 +220,13 @@ Pushing the tag runs the tests and creates the GitHub Release automatically, usi
 - [ ] Python and Go error patterns
 - [x] Optional cloud model (bring your own Gemini API key) for people who can't run Ollama
 - [ ] More cloud providers (OpenAI, Claude)
-- [ ] `errbuddy history` command to search past errors
+- [ ] `error-solution-ai-buddy history` command to search past errors
 - [ ] Publish the VS Code extension to the Marketplace
 
 ## Contributing
 
-Issues and pull requests are welcome. If errbuddy explained something badly, [open an issue](https://github.com/sithija-jayasinghe/errbuddy/issues) with the error text so the patterns and prompts can improve.
+Issues and pull requests are welcome. If error-solution-ai-buddy explained something badly, [open an issue](https://github.com/sithija-jayasinghe/error-solution-ai-buddy/issues) with the error text so the patterns and prompts can improve.
 
 ## License
 
-[MIT](https://github.com/sithija-jayasinghe/errbuddy/blob/main/error-solution-ai-buddy/LICENSE) © Sithija Harshana Jayasinghe
+[MIT](https://github.com/sithija-jayasinghe/error-solution-ai-buddy/blob/main/error-solution-ai-buddy/LICENSE) © Sithija Harshana Jayasinghe

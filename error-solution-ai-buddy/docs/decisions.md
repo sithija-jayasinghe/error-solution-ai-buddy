@@ -35,7 +35,7 @@ We need to intercept terminal errors without:
 
 ### Trade-off Accepted
 
-Users must type `errbuddy` before their command. We mitigate this with:
+Users must type `error-solution-ai-buddy` before their command. We mitigate this with:
 - Shell aliases (documented)
 - VS Code extension (Phase 2)
 - Short, memorable name

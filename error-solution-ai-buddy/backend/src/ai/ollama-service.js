@@ -98,7 +98,7 @@ export class AIService {
 
         // Check for memory error
         if (errorMsg.includes('memory')) {
-          throw new Error('Not enough RAM. Try: errbuddy --model qwen2.5:0.5b');
+          throw new Error('Not enough RAM. Try: error-solution-ai-buddy --model qwen2.5:0.5b');
         }
         throw new Error(`Ollama returned ${response.status}: ${errorMsg}`);
       }

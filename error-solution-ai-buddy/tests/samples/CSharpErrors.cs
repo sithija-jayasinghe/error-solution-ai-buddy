@@ -3,7 +3,7 @@
  * Build/run to test Error Buddy
  * 
  * To test:
- * errbuddy dotnet run
+ * error-solution-ai-buddy dotnet run
  */
 using System;
 

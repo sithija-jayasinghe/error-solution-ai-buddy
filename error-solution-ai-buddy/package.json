@@ -5,6 +5,7 @@
   "type": "module",
   "main": "cli/index.js",
   "bin": {
+    "error-solution-ai-buddy": "cli/index.js",
     "errbuddy": "cli/index.js"
   },
   "files": [
@@ -36,12 +37,12 @@
   "license": "MIT",
   "repository": {
     "type": "git",
-    "url": "git+https://github.com/sithija-jayasinghe/errbuddy.git",
+    "url": "git+https://github.com/sithija-jayasinghe/error-solution-ai-buddy.git",
     "directory": "error-solution-ai-buddy"
   },
-  "homepage": "https://github.com/sithija-jayasinghe/errbuddy#readme",
+  "homepage": "https://github.com/sithija-jayasinghe/error-solution-ai-buddy#readme",
   "bugs": {
-    "url": "https://github.com/sithija-jayasinghe/errbuddy/issues"
+    "url": "https://github.com/sithija-jayasinghe/error-solution-ai-buddy/issues"
   },
   "dependencies": {
     "chalk": "^5.3.0",

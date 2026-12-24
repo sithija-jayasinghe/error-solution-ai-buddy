@@ -29,7 +29,7 @@ echo "✅ Dependencies installed"
 
 # Link globally
 echo ""
-echo "Installing errbuddy command globally..."
+echo "Installing error-solution-ai-buddy command globally..."
 npm link
 
 if [ $? -ne 0 ]; then
@@ -37,7 +37,7 @@ if [ $? -ne 0 ]; then
     echo "   Try: sudo npm link"
     exit 1
 fi
-echo "✅ errbuddy command installed"
+echo "✅ error-solution-ai-buddy command installed"
 
 # Check Ollama (optional)
 echo ""
@@ -60,11 +60,11 @@ echo "🎉 Setup Complete!"
 echo "========================================"
 echo ""
 echo "Usage:"
-echo "  errbuddy node app.js     - Run Node.js with error explanations"
-echo "  errbuddy npm start       - Run npm scripts with error explanations"
-echo "  errbuddy java MyClass    - Run Java with error explanations"
-echo "  errbuddy --offline ...   - Use pattern matching only (no AI)"
+echo "  error-solution-ai-buddy node app.js     - Run Node.js with error explanations"
+echo "  error-solution-ai-buddy npm start       - Run npm scripts with error explanations"
+echo "  error-solution-ai-buddy java MyClass    - Run Java with error explanations"
+echo "  error-solution-ai-buddy --offline ...   - Use pattern matching only (no AI)"
 echo ""
 echo "Try it now:"
-echo '  errbuddy node -e "console.log(undefined.test)"'
+echo '  error-solution-ai-buddy node -e "console.log(undefined.test)"'
 echo ""

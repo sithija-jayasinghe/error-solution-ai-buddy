@@ -3,8 +3,8 @@
  * Compile/run to test Error Buddy
  * 
  * To test:
- * errbuddy javac JavaErrors.java
- * errbuddy java JavaErrors
+ * error-solution-ai-buddy javac JavaErrors.java
+ * error-solution-ai-buddy java JavaErrors
  */
 public class JavaErrors {
 

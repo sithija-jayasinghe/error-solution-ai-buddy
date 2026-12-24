@@ -6,11 +6,11 @@
  * This is the main entry point for the CLI tool.
  * It wraps commands (node, npm, java, dotnet) and intercepts errors.
  * 
- * Usage: errbuddy <command> [args]
- * Example: errbuddy node app.js
- *          errbuddy npm start
- *          errbuddy java MyApp
- *          errbuddy dotnet run
+ * Usage: error-solution-ai-buddy <command> [args]
+ * Example: error-solution-ai-buddy node app.js
+ *          error-solution-ai-buddy npm start
+ *          error-solution-ai-buddy java MyApp
+ *          error-solution-ai-buddy dotnet run
  */
 
 import { Command } from 'commander';
@@ -40,7 +40,7 @@ const CONFIG = {
 };
 
 program
-  .name('errbuddy')
+  .name('error-solution-ai-buddy')
   .description('AI-powered error explanations directly in your terminal')
   .version(version)
   .enablePositionalOptions()
@@ -61,17 +61,17 @@ program
   .description('Show usage examples')
   .action(() => {
     console.log(chalk.cyan('\n📚 Error Buddy Examples:\n'));
-    console.log('  ' + chalk.green('errbuddy node app.js'));
+    console.log('  ' + chalk.green('error-solution-ai-buddy node app.js'));
     console.log('  ' + chalk.gray('→ Run Node.js app and explain any errors\n'));
-    console.log('  ' + chalk.green('errbuddy npm start'));
+    console.log('  ' + chalk.green('error-solution-ai-buddy npm start'));
     console.log('  ' + chalk.gray('→ Run npm script with error explanations\n'));
-    console.log('  ' + chalk.green('errbuddy java MyClass'));
+    console.log('  ' + chalk.green('error-solution-ai-buddy java MyClass'));
     console.log('  ' + chalk.gray('→ Run Java program with error explanations\n'));
-    console.log('  ' + chalk.green('errbuddy dotnet run'));
+    console.log('  ' + chalk.green('error-solution-ai-buddy dotnet run'));
     console.log('  ' + chalk.gray('→ Run .NET project with error explanations\n'));
-    console.log('  ' + chalk.green('errbuddy --provider gemini node app.js'));
+    console.log('  ' + chalk.green('error-solution-ai-buddy --provider gemini node app.js'));
     console.log('  ' + chalk.gray('→ Use Gemini in the cloud instead of a local model (needs GEMINI_API_KEY)\n'));
-    console.log('  ' + chalk.green('errbuddy --no-ai node app.js'));
+    console.log('  ' + chalk.green('error-solution-ai-buddy --no-ai node app.js'));
     console.log('  ' + chalk.gray('→ Run without AI (pattern matching only)\n'));
   });
 
@@ -255,7 +255,7 @@ function printSetupHelp(provider, model) {
   console.log(chalk.gray('     1. Install Ollama:   https://ollama.com/download'));
   console.log(chalk.gray(`     2. Download a model: ollama pull ${model || CONFIG.ollamaModel}`));
   console.log(chalk.gray('     3. Start it:         ollama serve'));
-  console.log(chalk.gray('   No room for a local model? Use the cloud instead: errbuddy --provider gemini ...\n'));
+  console.log(chalk.gray('   No room for a local model? Use the cloud instead: error-solution-ai-buddy --provider gemini ...\n'));
 }
 
 /**

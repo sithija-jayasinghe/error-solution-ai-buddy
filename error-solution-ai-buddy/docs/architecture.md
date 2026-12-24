@@ -106,7 +106,7 @@ Error → Explanation (same terminal)
 ```
 ┌──────────────────────────────────────────────────────────────────────┐
 │                                                                       │
-│   User: errbuddy node app.js                                         │
+│   User: error-solution-ai-buddy node app.js                          │
 │                                                                       │
 └────────────────────────────┬─────────────────────────────────────────┘
                              │

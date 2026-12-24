@@ -29,14 +29,14 @@ Write-Host "✅ Dependencies installed" -ForegroundColor Green
 
 # Link globally
 Write-Host ""
-Write-Host "Installing errbuddy command globally..." -ForegroundColor Yellow
+Write-Host "Installing error-solution-ai-buddy command globally..." -ForegroundColor Yellow
 npm link
 
 if ($LASTEXITCODE -ne 0) {
     Write-Host "❌ npm link failed!" -ForegroundColor Red
     exit 1
 }
-Write-Host "✅ errbuddy command installed" -ForegroundColor Green
+Write-Host "✅ error-solution-ai-buddy command installed" -ForegroundColor Green
 
 # Check Ollama (optional)
 Write-Host ""
@@ -64,11 +64,11 @@ Write-Host "🎉 Setup Complete!" -ForegroundColor Green
 Write-Host "========================================" -ForegroundColor Cyan
 Write-Host ""
 Write-Host "Usage:" -ForegroundColor White
-Write-Host "  errbuddy node app.js     - Run Node.js with error explanations" -ForegroundColor Gray
-Write-Host "  errbuddy npm start       - Run npm scripts with error explanations" -ForegroundColor Gray
-Write-Host "  errbuddy java MyClass    - Run Java with error explanations" -ForegroundColor Gray
-Write-Host "  errbuddy --offline ...   - Use pattern matching only (no AI)" -ForegroundColor Gray
+Write-Host "  error-solution-ai-buddy node app.js     - Run Node.js with error explanations" -ForegroundColor Gray
+Write-Host "  error-solution-ai-buddy npm start       - Run npm scripts with error explanations" -ForegroundColor Gray
+Write-Host "  error-solution-ai-buddy java MyClass    - Run Java with error explanations" -ForegroundColor Gray
+Write-Host "  error-solution-ai-buddy --offline ...   - Use pattern matching only (no AI)" -ForegroundColor Gray
 Write-Host ""
 Write-Host "Try it now:" -ForegroundColor Yellow
-Write-Host '  errbuddy node -e "console.log(undefined.test)"' -ForegroundColor Cyan
+Write-Host '  error-solution-ai-buddy node -e "console.log(undefined.test)"' -ForegroundColor Cyan
 Write-Host ""
