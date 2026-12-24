@@ -15,7 +15,7 @@
 
 import { join } from 'path';
 import { homedir } from 'os';
-import { mkdirSync, existsSync, readFileSync, writeFileSync, chmodSync } from 'fs';
+import { mkdirSync, existsSync, readFileSync, writeFileSync, renameSync } from 'fs';
 import { redactSecrets } from './sanitize.js';
 
 /**
@@ -69,9 +69,11 @@ export class HistoryService {
    */
   save() {
     try {
-      // Only the current user can read the file
-      writeFileSync(this.filePath, JSON.stringify(this.data, null, 2), { mode: 0o600 });
-      chmodSync(this.filePath, 0o600);
+      // Write a new file and swap it in, so another run never reads a
+      // half-written one. Only the current user can read it.
+      const tempPath = `${this.filePath}.${process.pid}.tmp`;
+      writeFileSync(tempPath, JSON.stringify(this.data, null, 2), { mode: 0o600 });
+      renameSync(tempPath, this.filePath);
     } catch (err) {
       // Silently fail - history is not critical
     }
@@ -81,6 +83,10 @@ export class HistoryService {
    * Save an error and its explanation
    */
   saveError(error, explanation, command = null) {
+    // Other runs may have saved errors since this one started (a server can
+    // run all day), so add to the latest file instead of overwriting it
+    this.data = this.load();
+
     const fullText = redactSecrets(error.fullText) || null;
     const entry = redactEntry({
       id: this.data.nextId++,
@@ -114,6 +120,7 @@ export class HistoryService {
    * Mark an explanation as helpful or not
    */
   markHelpful(id, helpful) {
+    this.data = this.load();
     const entry = this.data.errors.find(e => e.id === id);
     if (entry) {
       entry.helpful = helpful;

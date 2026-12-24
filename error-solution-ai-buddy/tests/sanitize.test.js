@@ -1,6 +1,6 @@
 import { describe, it } from 'node:test';
 import assert from 'node:assert';
-import { mkdtempSync, writeFileSync, readFileSync, statSync, rmSync } from 'node:fs';
+import { mkdtempSync, writeFileSync, readFileSync, statSync, readdirSync, rmSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { redactSecrets, sanitizeError } from '../backend/src/services/sanitize.js';
@@ -48,6 +48,23 @@ describe('sanitizeError()', () => {
   it('also removes paths and limits the length', () => {
     assert.strictEqual(sanitizeError('at /Users/me/app.js:1:2'), 'at [path]:1:2');
     assert.match(sanitizeError('x'.repeat(50), 10), /^x{10}\n\.\.\. \(truncated\)$/);
+  });
+});
+
+describe('HistoryService shared by several runs', () => {
+  it('keeps errors saved by another run since this one started', () => {
+    const dir = mkdtempSync(join(tmpdir(), 'errbuddy-test-'));
+    try {
+      const file = join(dir, 'history.json');
+      const server = new HistoryService(file);
+      new HistoryService(file).saveError({ errorType: 'FromOtherRun' }, null);
+      server.saveError({ errorType: 'FromServer' }, null);
+      const { errors } = JSON.parse(readFileSync(file, 'utf-8'));
+      assert.deepStrictEqual(errors.map(e => [e.id, e.errorType]), [[1, 'FromOtherRun'], [2, 'FromServer']]);
+      assert.deepStrictEqual(readdirSync(dir), ['history.json']);
+    } finally {
+      rmSync(dir, { recursive: true, force: true });
+    }
   });
 });
 

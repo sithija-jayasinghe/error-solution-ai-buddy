@@ -15,10 +15,10 @@ const BOX = /Quick Explanation|Error Detected/;
 
 let home;
 
-function start(args) {
+function start(args, homeDir = home) {
   // A temporary home folder keeps the tests out of the real history file
   const child = spawn(NODE, [CLI, '--offline', ...args], {
-    env: { ...process.env, HOME: home, USERPROFILE: home },
+    env: { ...process.env, HOME: homeDir, USERPROFILE: homeDir },
     stdio: ['ignore', 'pipe', 'pipe'],
   });
   const run = { child, stdout: '', stderr: '' };
@@ -149,8 +149,11 @@ describe('CLI', { concurrency: true }, () => {
   });
 
   it('keeps secrets out of the history file', async () => {
-    await run(NODE, script('secret.js', 'throw new TypeError("login failed: password=fake-value-123")'), '--token', 'fake-token-456');
-    const file = join(home, '.errbuddy', 'history.json');
+    // Its own home folder: the other tests run at the same time
+    const ownHome = mkdtempSync(join(home, 'secrets-'));
+    const crash = script('secret.js', 'throw new TypeError("login failed: password=fake-value-123")');
+    await start([NODE, crash, '--token', 'fake-token-456'], ownHome).done;
+    const file = join(ownHome, '.errbuddy', 'history.json');
     assert.ok(existsSync(file));
     const saved = readFileSync(file, 'utf-8');
     assert.match(saved, /secret\.js/);

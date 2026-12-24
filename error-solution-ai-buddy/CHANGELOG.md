@@ -5,6 +5,11 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and
 
 ## [Unreleased]
 
+## [1.2.2] - 2026-12-24
+
+### Fixed
+- Commands running at the same time no longer overwrite each other's saved errors in the history file.
+
 ## [1.2.1] - 2026-12-24
 
 ### Added
@@ -72,7 +77,8 @@ First release on npm.
 - Local error history in `~/.errbuddy/history.json`.
 - Options `--model`, `--offline` and `--no-ai`, and the `examples` and `config` commands.
 
-[Unreleased]: https://github.com/sithija-jayasinghe/error-solution-ai-buddy/compare/v1.2.1...HEAD
+[Unreleased]: https://github.com/sithija-jayasinghe/error-solution-ai-buddy/compare/v1.2.2...HEAD
+[1.2.2]: https://github.com/sithija-jayasinghe/error-solution-ai-buddy/compare/v1.2.1...v1.2.2
 [1.2.1]: https://github.com/sithija-jayasinghe/error-solution-ai-buddy/compare/v1.2.0...v1.2.1
 [1.2.0]: https://github.com/sithija-jayasinghe/error-solution-ai-buddy/compare/v1.1.1...v1.2.0
 [1.1.1]: https://github.com/sithija-jayasinghe/error-solution-ai-buddy/compare/v1.1.0...v1.1.1
