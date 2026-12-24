@@ -2,6 +2,8 @@
  * Python - recognizing errors and reading their details
  */
 
+import { pythonExplanations } from './python-explanations.js';
+
 // The last line of a traceback: "KeyError: 'id'", "json.decoder.JSONDecodeError: ..."
 // pytest puts "E   " in front of it.
 const EXCEPTION = /^(?:E {2,})?((?:\w+\.)*\w*(?:Error|Exception|Interrupt|Exit|Iteration|Warning))(?:: ?(.*))?$/gm;
@@ -39,5 +41,5 @@ export const python = {
     };
   },
 
-  explanations: {},
+  explanations: pythonExplanations,
 };

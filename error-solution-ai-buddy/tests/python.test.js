@@ -1,12 +1,42 @@
 import { describe, it } from 'node:test';
 import assert from 'node:assert';
 import { ErrorListener } from '../cli/error-listener.js';
+import { pythonExplanations } from '../cli/languages/python-explanations.js';
 import { OutputAnalyzer } from '../cli/output-analyzer.js';
 
 const analyze = text => new ErrorListener().analyzeError(text);
 
 const traceback = (last, file = '/app/main.py') =>
   `Traceback (most recent call last):\n  File "${file}", line 7, in <module>\n    run()\n${last}\n`;
+
+describe('Python explanations', () => {
+  const explain = last => analyze(traceback(last)).localExplanation;
+
+  it('gives the install name of a missing package', () => {
+    assert.match(explain("ModuleNotFoundError: No module named 'cv2'").example, /pip install opencv-python/);
+    assert.match(explain("ModuleNotFoundError: No module named 'requests.auth'").example, /pip install requests\n/);
+  });
+
+  it('picks the explanation that fits the message', () => {
+    assert.match(explain("TypeError: 'NoneType' object is not subscriptable").what, /None/);
+    assert.match(explain('TypeError: can only concatenate str (not "int") to str').what, /wrong type/);
+    assert.match(explain('json.decoder.JSONDecodeError: Expecting value: line 1 column 1 (char 0)').what, /JSON/);
+  });
+
+  it('has none for errors it does not know', () => {
+    assert.strictEqual(explain('MyCustomError: boom'), null);
+  });
+
+  it('is complete for every known error', () => {
+    for (const [type, messages] of Object.entries(pythonExplanations)) {
+      assert.ok(messages.default, type);
+      for (const entry of Object.values(messages)) {
+        const explanation = typeof entry === 'function' ? entry({ errorMessage: '' }) : entry;
+        for (const field of ['what', 'why', 'fix', 'example']) assert.ok(explanation[field], type + ' ' + field);
+      }
+    }
+  });
+});
 
 describe('Python detection', () => {
   it('reads the type, message, file and line', () => {

@@ -270,6 +270,18 @@ using Newtonsoft.Json;
   }
 };
 
+/**
+ * Look up an explanation by exact error type, then by text in the message
+ */
+function findExplanation(explanations, analysis) {
+  const byMessage = explanations[analysis.errorType];
+  if (!byMessage) return null;
+
+  const key = Object.keys(byMessage).find(text => analysis.errorMessage?.includes(text)) ?? 'default';
+  const explanation = byMessage[key] ?? null;
+  return typeof explanation === 'function' ? explanation(analysis) : explanation;
+}
+
 export class ErrorListener {
   constructor() {
     this.patterns = ERROR_PATTERNS;
@@ -324,6 +336,7 @@ export class ErrorListener {
     if (module) {
       Object.assign(analysis, module.extract(errorText));
       analysis.isError = Boolean(analysis.errorType);
+      analysis.localExplanation = findExplanation(module.explanations, analysis);
       return analysis;
     }
 

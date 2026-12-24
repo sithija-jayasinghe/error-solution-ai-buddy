@@ -6,7 +6,7 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and
 ## [Unreleased]
 
 ### Added
-- Python errors are recognized, including chained tracebacks and pytest failures.
+- Python errors are recognized, including chained tracebacks and pytest failures, with built-in explanations for 20 common error types. A missing module shows its real install name, such as `opencv-python` for `cv2`.
 
 ## [1.2.2] - 2026-12-24
 
