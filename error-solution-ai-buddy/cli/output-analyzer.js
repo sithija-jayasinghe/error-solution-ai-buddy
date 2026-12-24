@@ -16,7 +16,8 @@ import { stripVTControlCharacters } from 'util';
 const MAX_BUFFER = 256 * 1024;
 
 // "    at main (app.js:1:2)", "    at App.main(App.java:5)", "   at Foo() in x.cs:line 5"
-const STACK_FRAME = /^\s+at\s+.+:(?:line )?\d+(?::\d+)?\)?\s*$/m;
+// '  File "app.py", line 3, in main'
+const STACK_FRAME = /^\s+at\s+.+:(?:line )?\d+(?::\d+)?\)?\s*$|^\s+File ".+", line \d+/m;
 
 const ERROR_LINE = /\b\w*(?:Error|Exception)\b|\berror\b|\bfailed\b|\bfatal\b|\bcannot\b|\bunable to\b|^Traceback/i;
 

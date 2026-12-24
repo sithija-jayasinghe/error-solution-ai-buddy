@@ -40,6 +40,7 @@ LANGUAGE-SPECIFIC TIPS:
   - Common issues: NullPointer, missing variables, types
   - Avoid suggesting @Autowired unless it's a Spring error
 - C#: Common issues are null reference, missing using, async
+- Python: Common issues are missing packages (pip install), None values, wrong keys or indexes, indentation
 
 Remember: Developers are frustrated when they see errors. Be helpful and direct.`;
 
@@ -51,6 +52,7 @@ export function buildPrompt(errorText, language) {
     javascript: 'JavaScript/Node.js',
     java: 'Java',
     csharp: 'C#/.NET',
+    python: 'Python',
     unknown: 'programming'
   }[language] || language;
 

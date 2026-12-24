@@ -8,6 +8,16 @@
  * 4. Providing pattern-based explanations (fallback when AI unavailable)
  */
 
+import { python } from './languages/python.js';
+
+/**
+ * Languages with their own module: detect(text), extract(text), explanations
+ *
+ * Checked before the patterns below, because their formats are unmistakable
+ * while names like "TypeError" exist in several languages.
+ */
+const LANGUAGES = { python };
+
 /**
  * Error patterns for each language
  * 
@@ -282,6 +292,7 @@ export class ErrorListener {
       /fatal/i,
       /ENOENT|EACCES|ECONNREFUSED/,
       /at\s+[\w.]+\(.*:\d+/,  // Stack trace pattern
+      /^Traceback \(most recent call last\):/m,
     ];
 
     return errorIndicators.some(pattern => pattern.test(text));
@@ -306,6 +317,13 @@ export class ErrorListener {
       // Try to still detect if it's an error
       analysis.isError = this.detectError(errorText);
       analysis.language = 'unknown';
+      return analysis;
+    }
+
+    const module = LANGUAGES[analysis.language];
+    if (module) {
+      Object.assign(analysis, module.extract(errorText));
+      analysis.isError = Boolean(analysis.errorType);
       return analysis;
     }
 
@@ -342,6 +360,10 @@ export class ErrorListener {
    * Detect programming language from error output
    */
   detectLanguage(errorText) {
+    for (const [name, module] of Object.entries(LANGUAGES)) {
+      if (module.detect(errorText)) return name;
+    }
+
     // JavaScript/Node.js indicators
     if (
       /(TypeError|ReferenceError|SyntaxError)[:\s]/i.test(errorText) ||
