@@ -51,14 +51,20 @@ program
   .version(version)
   .enablePositionalOptions()
   .passThroughOptions()
-  .argument('<command>', 'Command to run (node, npm, java, dotnet, etc.)')
+  .argument('[command]', 'Command to run (node, npm, python, java, dotnet, etc.)')
   .argument('[args...]', 'Arguments to pass to the command')
   .option('--no-ai', 'Disable AI explanations (show errors only)')
   .option('--provider <name>', `AI provider: ollama (local, default) or gemini (cloud, needs GEMINI_API_KEY)`)
   .option('--model <model>', `Model to use (default: qwen2.5:0.5b for Ollama, ${GEMINI_DEFAULT_MODEL} for Gemini)`)
   .option('--offline', 'Force offline mode (pattern matching only)')
   .action(async (command, args, options) => {
-    await runCommand(command, args, options);
+    if (command) {
+      await runCommand(command, args, options);
+    } else if (process.stdin.isTTY) {
+      program.help({ error: true });
+    } else {
+      await explainInput(options);
+    }
   });
 
 // Help command with examples
@@ -75,6 +81,8 @@ program
     console.log('  ' + chalk.gray('→ Run Java program with error explanations\n'));
     console.log('  ' + chalk.green('error-solution-ai-buddy dotnet run'));
     console.log('  ' + chalk.gray('→ Run .NET project with error explanations\n'));
+    console.log('  ' + chalk.green('npm run build 2>&1 | error-solution-ai-buddy'));
+    console.log('  ' + chalk.gray('→ Explain an error from another command or a log file\n'));
     console.log('  ' + chalk.green('error-solution-ai-buddy --provider gemini node app.js'));
     console.log('  ' + chalk.gray('→ Use Gemini in the cloud instead of a local model (needs GEMINI_API_KEY)\n'));
     console.log('  ' + chalk.green('error-solution-ai-buddy --no-ai node app.js'));
@@ -135,6 +143,29 @@ async function createExplainer(options) {
     }
     try { history.saveError({ ...analysis, fullText: text }, explanation, command); } catch {}
   };
+}
+
+/**
+ * Explain an error piped in from another command or a file:
+ *   npm run build 2>&1 | error-solution-ai-buddy
+ */
+async function explainInput(options) {
+  const output = new OutputAnalyzer(new ErrorListener());
+
+  // Pass everything on as it arrives, so the other command stays visible
+  const decoder = new StringDecoder('utf8');
+  for await (const data of process.stdin) {
+    process.stdout.write(data);
+    output.add('stderr', decoder.write(data));
+  }
+
+  const found = output.findErrorInInput();
+  if (!found) {
+    console.error(chalk.gray('No error found in the input.'));
+    return;
+  }
+  const explainError = await createExplainer(options);
+  await explainError(found, null);
 }
 
 /**

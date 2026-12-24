@@ -15,12 +15,13 @@ const BOX = /Quick Explanation|Error Detected/;
 
 let home;
 
-function start(args, homeDir = home) {
+function start(args, homeDir = home, input = null) {
   // A temporary home folder keeps the tests out of the real history file
   const child = spawn(NODE, [CLI, '--offline', ...args], {
     env: { ...process.env, HOME: homeDir, USERPROFILE: homeDir },
-    stdio: ['ignore', 'pipe', 'pipe'],
+    stdio: [input === null ? 'ignore' : 'pipe', 'pipe', 'pipe'],
   });
+  if (input !== null) child.stdin.end(input);
   const run = { child, stdout: '', stderr: '' };
   child.stdout.on('data', d => { run.stdout += d; });
   child.stderr.on('data', d => { run.stderr += d; });
@@ -105,6 +106,35 @@ describe('CLI', { concurrency: true }, () => {
       const result = await run(NODE, script('crash.js', 'null.x'));
       assert.strictEqual(result.stdout.match(/Quick Explanation/g)?.length, 1);
       assert.strictEqual(result.code, 1);
+    });
+  });
+
+  describe('piped input', () => {
+    const pipe = input => start([], home, input).done;
+
+    it('shows the text and explains its error', async () => {
+      const text = "Traceback (most recent call last):\n  File \"app.py\", line 3, in <module>\nKeyError: 'id'\n";
+      const result = await pipe(text);
+      assert.ok(result.stdout.startsWith(text));
+      assert.match(result.stdout, /Quick Explanation[\s\S]*KeyError[\s\S]*app\.py:3/);
+      assert.strictEqual(result.code, 0);
+    });
+
+    it('explains an error it does not recognize', async () => {
+      assert.match((await pipe('step 1 ok\nfatal: something odd happened\n')).stdout, BOX);
+    });
+
+    it('says so when there is no error', async () => {
+      for (const text of ['Compiled with 0 errors\nfailed: 0\n', '']) {
+        const result = await pipe(text);
+        assert.strictEqual(result.stdout, text);
+        assert.match(result.stderr, /No error found/);
+      }
+    });
+
+    it('still gives a command its own input', async () => {
+      const result = await start([NODE, '-e', 'process.stdin.pipe(process.stdout)'], home, 'TypeError: x\n').done;
+      assert.strictEqual(result.stdout, 'TypeError: x\n');
     });
   });
 

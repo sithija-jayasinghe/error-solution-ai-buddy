@@ -21,6 +21,8 @@ const STACK_FRAME = /^\s+at\s+.+:(?:line )?\d+(?::\d+)?\)?\s*$|^\s+File ".+", li
 
 const ERROR_LINE = /\b\w*(?:Error|Exception)\b|\berror\b|\bfailed\b|\bfatal\b|\bcannot\b|\bunable to\b|^Traceback/i;
 
+const GOOD_SUMMARY = /\b(?:0|no|without)\s+(?:errors?|failed|failures?|exceptions?)\b|\b(?:errors?|failed|failures?)\s*[:=]\s*0\b/i;
+
 export class OutputAnalyzer {
   constructor(errorListener) {
     this.errorListener = errorListener;
@@ -64,6 +66,21 @@ export class OutputAnalyzer {
 
     const combined = stripVTControlCharacters(this.combined);
     return this.errorListener.detectError(combined) ? this.describe(combined) : null;
+  }
+
+  /**
+   * Find the error in piped input, where the exit code is unknown
+   *
+   * A recognized error counts. Otherwise a line has to look like an error and
+   * not like a summary of a good run ("0 errors", "no failures").
+   */
+  findErrorInInput() {
+    const text = stripVTControlCharacters(this.combined);
+    const analysis = this.errorListener.analyzeError(text);
+    if (analysis.isError && analysis.language !== 'unknown') return this.describe(text, analysis);
+
+    const hasErrorLine = text.split('\n').some(line => ERROR_LINE.test(line) && !GOOD_SUMMARY.test(line));
+    return hasErrorLine ? this.describe(text, analysis) : null;
   }
 
   /** True if the text has an error with a stack trace, not just the word "error" */
