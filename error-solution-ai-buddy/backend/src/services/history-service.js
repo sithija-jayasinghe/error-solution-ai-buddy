@@ -25,6 +25,18 @@ function redactEntry(entry) {
   return Object.fromEntries(Object.entries(entry).map(([key, value]) => [key, redactSecrets(value)]));
 }
 
+/**
+ * What makes two errors the same: language, type and message. Numbers are
+ * ignored, so a different port, line or id is still the same error.
+ */
+function errorKey({ language, errorType, errorMessage, errorFull }) {
+  const message = errorType
+    ? errorMessage ?? ''
+    : errorFull?.split('\n').find(line => /error|exception|fail|fatal/i.test(line))?.trim();
+  if (message === undefined) return null;
+  return [language, errorType, message.replace(/\d+/g, '#')].join('|');
+}
+
 export class HistoryService {
   constructor(filePath = null) {
     // Default location: ~/.errbuddy/history.json
@@ -164,6 +176,16 @@ export class HistoryService {
       .filter(e => e.errorType === errorType && e.language === language)
       .slice(-5)
       .reverse();
+  }
+
+  /**
+   * Find earlier times this same error was saved, newest first
+   */
+  findSame(error) {
+    // Saved text is redacted, so redact this one before comparing
+    const key = errorKey(redactEntry({ ...error, errorFull: error.fullText }));
+    if (!key) return [];
+    return this.load().errors.filter(e => errorKey(e) === key).reverse();
   }
 
   /**

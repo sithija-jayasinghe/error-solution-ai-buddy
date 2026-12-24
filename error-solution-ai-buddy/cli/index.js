@@ -18,7 +18,7 @@ import { StringDecoder } from 'string_decoder';
 import { ErrorListener } from './error-listener.js';
 import { Formatter } from './formatter.js';
 import { OutputAnalyzer, errorSignature } from './output-analyzer.js';
-import { formatEntry, formatList, formatStats } from './history-view.js';
+import { formatEntry, formatList, formatSeenBefore, formatStats, savedExplanation } from './history-view.js';
 import { spawnCommand, toExitCode } from './run-child.js';
 import { AIService } from '../backend/src/ai/ollama-service.js';
 import { GeminiService, GEMINI_DEFAULT_MODEL, GEMINI_KEY_URL } from '../backend/src/ai/gemini-service.js';
@@ -176,13 +176,21 @@ async function createExplainer(options) {
   return async ({ text, analysis }, command) => {
     console.log(''); // Blank line for readability
 
+    const error = { ...analysis, fullText: text };
+    const earlier = history.findSame(error);
+
     let explanation = analysis.localExplanation;
     if (aiAvailable) {
       explanation = await explainWithAI(text, analysis, aiService, formatter);
     } else {
-      formatter.printPatternExplanation(analysis);
+      // Without AI or a built-in explanation, one saved earlier is the best help
+      explanation ??= savedExplanation(earlier);
+      formatter.printPatternExplanation({ ...analysis, localExplanation: explanation });
     }
-    try { history.saveError({ ...analysis, fullText: text }, explanation, command); } catch {}
+    if (earlier.length > 0) {
+      console.log(chalk.magenta(formatSeenBefore(earlier, program.name())) + '\n');
+    }
+    try { history.saveError(error, explanation, command); } catch {}
   };
 }
 

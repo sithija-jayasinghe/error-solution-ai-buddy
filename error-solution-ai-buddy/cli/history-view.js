@@ -59,6 +59,26 @@ export function formatEntry(entry, now = Date.now()) {
   ].join('\n');
 }
 
+/** "You've seen this before", for an error with earlier entries (newest first) */
+export function formatSeenBefore(earlier, commandName, now = Date.now()) {
+  const [last] = earlier;
+  const times = earlier.length === 1 ? 'once' : `${earlier.length} times`;
+  return `🔁 You've seen this before: ${times}, last ${timeAgo(last.timestamp, now)}.\n`
+    + `   Look back with: ${commandName} history --id ${last.id}`;
+}
+
+/** The newest explanation saved with these entries, if any */
+export function savedExplanation(entries) {
+  const entry = entries.find(e => e.explanationWhat && e.explanationWhy && e.explanationFix);
+  if (!entry) return null;
+  return {
+    what: entry.explanationWhat,
+    why: entry.explanationWhy,
+    fix: entry.explanationFix,
+    example: entry.explanationExample,
+  };
+}
+
 /** The most common errors and languages */
 export function formatStats(stats, formatLanguage) {
   const table = rows => rows.map(([label, count]) => `  ${String(count).padStart(4)}  ${label}`).join('\n');
