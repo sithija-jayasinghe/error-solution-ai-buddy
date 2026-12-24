@@ -9,6 +9,7 @@
  */
 
 import { python } from './languages/python.js';
+import { typescript } from './languages/typescript.js';
 
 /**
  * Languages with their own module: detect(text), extract(text), explanations
@@ -16,7 +17,7 @@ import { python } from './languages/python.js';
  * Checked before the patterns below, because their formats are unmistakable
  * while names like "TypeError" exist in several languages.
  */
-const LANGUAGES = { python };
+const LANGUAGES = { python, typescript };
 
 /**
  * Error patterns for each language

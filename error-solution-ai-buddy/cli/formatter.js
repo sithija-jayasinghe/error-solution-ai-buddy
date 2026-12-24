@@ -180,6 +180,7 @@ export class Formatter {
       java: 'Java',
       csharp: 'C#/.NET',
       python: 'Python',
+      typescript: 'TypeScript',
       unknown: 'Unknown',
     };
     return names[lang] || lang;
