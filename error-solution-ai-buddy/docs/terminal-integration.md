@@ -20,16 +20,15 @@ Every program has three standard streams:
 └─────────────────────────────────────────────────────────────┘
 ```
 
-Error Buddy captures **stderr** because that's where errors go.
+Error Buddy checks **stderr** first, because that's where errors usually go. If a command fails, it also checks **stdout**, because compilers such as `tsc` and many test runners print errors there.
 
 ## Process Spawning
 
 ### How We Run Your Command
 
 ```javascript
-const child = spawn(command, args, {
+const child = spawn(command, args, {  // from cross-spawn
   stdio: ['inherit', 'pipe', 'pipe'],
-  shell: true,
   env: { ...process.env, FORCE_COLOR: '1' }
 });
 ```
@@ -41,8 +40,9 @@ Breaking this down:
 | `stdio[0]` | `'inherit'` | You can type input normally |
 | `stdio[1]` | `'pipe'` | We capture stdout, then forward it |
 | `stdio[2]` | `'pipe'` | We capture stderr for analysis |
-| `shell` | `true` | Commands work like in your shell |
 | `FORCE_COLOR` | `'1'` | Preserve colored output |
+
+Your shell has already handled quotes and wildcards, so arguments are passed on exactly as received. A shell is used only when you give a whole command line as one argument, such as `"npm run build && npm test"`.
 
 ### Why `shell: true`?
 
@@ -152,14 +152,7 @@ All your environment variables are passed to the child process:
 
 ## Signal Handling
 
-Error Buddy forwards signals to the child process:
-
-```javascript
-// When you press Ctrl+C
-process.on('SIGINT', () => {
-  child.kill('SIGINT');
-});
-```
+Your terminal sends `Ctrl+C` to your program as well as to Error Buddy. Error Buddy waits for your program to finish shutting down, then exits with the same code. Outside a terminal, it passes `SIGINT` and `SIGTERM` on to your program.
 
 This means:
 - `Ctrl+C` stops both Error Buddy and your program

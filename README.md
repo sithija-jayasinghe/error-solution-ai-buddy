@@ -126,8 +126,8 @@ With AI enabled, error-solution-ai-buddy can explain other errors too; pattern m
 error-solution-ai-buddy node app.js
         │
         ▼
- Runs your command ──► stdout is shown as normal
-        │              stderr is shown AND captured
+ Runs your command ──► output is shown as normal, and a copy is checked
+        │
         ▼
  Error detector ──► finds the language, error type, file and line
         │
@@ -151,7 +151,7 @@ Want the design reasoning? See [architecture](https://github.com/sithija-jayasin
 - Your API key is read from `GEMINI_API_KEY` and sent in a request header, never in a URL or command-line argument.
 - Before an error reaches the model, absolute file paths (`/Users/...`, `C:\Users\...`) are replaced with `[path]` and values that look like API keys, tokens or passwords are replaced with `[REDACTED]`.
 - No telemetry, no analytics, no account.
-- A local history of errors and explanations is kept in `~/.errbuddy/history.json`. Delete that file at any time to clear it.
+- A local history of errors and explanations is kept in `~/.errbuddy/history.json`, with passwords, tokens and keys removed. Delete that file at any time to clear it.
 
 ## VS Code extension
 
@@ -184,7 +184,7 @@ Restart your terminal. If it still fails, check that npm's global bin folder is 
 git clone https://github.com/sithija-jayasinghe/error-solution-ai-buddy.git
 cd error-solution-ai-buddy/error-solution-ai-buddy
 npm install
-npm test          # 86 tests, Node's built-in test runner
+npm test          # 119 tests, Node's built-in test runner
 npm link          # use your local copy as the global command
 ```
 
@@ -192,12 +192,15 @@ npm link          # use your local copy as the global command
 error-solution-ai-buddy/
 ├── cli/
 │   ├── index.js            # CLI entry: runs the command, wires everything together
+│   ├── run-child.js        # starts the wrapped command
+│   ├── output-analyzer.js  # decides whether there is an error to explain
 │   ├── error-listener.js   # language detection and error patterns
 │   └── formatter.js        # terminal output
 ├── backend/src/
 │   ├── ai/prompt.js                    # shared prompt + response parsing
 │   ├── ai/ollama-service.js            # local provider (Ollama)
 │   ├── ai/gemini-service.js            # cloud provider (Gemini)
+│   ├── services/sanitize.js            # removes secrets and paths
 │   └── services/history-service.js     # local error history
 ├── extension/              # VS Code extension (TypeScript)
 ├── docs/                   # architecture and design decisions

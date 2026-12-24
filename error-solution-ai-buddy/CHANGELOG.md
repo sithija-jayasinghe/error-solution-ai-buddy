@@ -5,6 +5,22 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and
 
 ## [Unreleased]
 
+## [1.2.1] - 2026-12-24
+
+### Added
+- Errors from servers and watchers are explained while they are still running. The same error isn't explained again for five minutes.
+
+### Fixed
+- Arguments with quotes, spaces or shell characters now reach your command unchanged, for example `errbuddy node -e "console.log('a b')"`.
+- Errors printed on stdout, as `tsc` and many test runners do, are now explained when the command fails.
+- A successful command that only mentions errors ("0 errors") no longer gets an explanation. One that logs a real stack trace still does.
+- Long output is cut around the error instead of after the first 2000 characters, which could drop the error itself.
+- Ctrl+C lets your command shut down cleanly, a killed command no longer reports success, and a missing command exits with 127.
+
+### Security
+- Passwords, tokens and keys are removed before an error is saved to `~/.errbuddy/history.json`, and only your user can read the file. Existing entries are cleaned the next time an error is saved.
+- More kinds of secrets are removed before an error is sent to an AI: credentials in URLs, bearer tokens, private keys, and common token formats.
+
 ## [1.2.0] - 2026-12-24
 
 ### Added
@@ -56,7 +72,8 @@ First release on npm.
 - Local error history in `~/.errbuddy/history.json`.
 - Options `--model`, `--offline` and `--no-ai`, and the `examples` and `config` commands.
 
-[Unreleased]: https://github.com/sithija-jayasinghe/error-solution-ai-buddy/compare/v1.2.0...HEAD
+[Unreleased]: https://github.com/sithija-jayasinghe/error-solution-ai-buddy/compare/v1.2.1...HEAD
+[1.2.1]: https://github.com/sithija-jayasinghe/error-solution-ai-buddy/compare/v1.2.0...v1.2.1
 [1.2.0]: https://github.com/sithija-jayasinghe/error-solution-ai-buddy/compare/v1.1.1...v1.2.0
 [1.1.1]: https://github.com/sithija-jayasinghe/error-solution-ai-buddy/compare/v1.1.0...v1.1.1
 [1.1.0]: https://github.com/sithija-jayasinghe/error-solution-ai-buddy/compare/v1.0.2...v1.1.0

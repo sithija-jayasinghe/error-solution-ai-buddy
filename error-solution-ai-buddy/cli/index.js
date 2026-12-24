@@ -14,12 +14,15 @@
  */
 
 import { Command } from 'commander';
-import { spawn } from 'child_process';
+import { StringDecoder } from 'string_decoder';
 import { ErrorListener } from './error-listener.js';
 import { Formatter } from './formatter.js';
+import { OutputAnalyzer, errorSignature } from './output-analyzer.js';
+import { spawnCommand, toExitCode } from './run-child.js';
 import { AIService } from '../backend/src/ai/ollama-service.js';
 import { GeminiService, GEMINI_DEFAULT_MODEL, GEMINI_KEY_URL } from '../backend/src/ai/gemini-service.js';
 import { HistoryService } from '../backend/src/services/history-service.js';
+import { sanitizeError } from '../backend/src/services/sanitize.js';
 import chalk from 'chalk';
 import { createRequire } from 'module';
 
@@ -37,6 +40,9 @@ const CONFIG = {
   provider: process.env.ERRBUDDY_PROVIDER || 'ollama',  // 'ollama' (local) or 'gemini' (cloud)
   showSpinner: true,
   maxErrorLength: 2000,  // Truncate very long errors
+  liveQuietMs: 1000,     // Explain a running command's error once output pauses this long
+  liveMaxWaitMs: 10000,  // ...or after this long, if the output never pauses
+  repeatAfterMs: 5 * 60 * 1000,  // Don't explain the same error again within this time
 };
 
 program
@@ -95,43 +101,15 @@ program
   });
 
 /**
- * Sanitize error text before sending to AI
- * 
- * WHY: Privacy protection - we don't want to leak:
- * - File paths (might contain project names, usernames)
- * - Environment variables
- * - API keys that might appear in errors
- */
-function sanitizeError(errorText) {
-  let sanitized = errorText;
-  
-  // Remove Windows-style absolute paths (C:\Users\...)
-  sanitized = sanitized.replace(/[A-Za-z]:\\(?:[^\\/:*?"<>|\r\n]+\\)*/g, '[path]\\');
-  
-  // Remove Unix-style absolute paths (/home/user/...)
-  sanitized = sanitized.replace(/\/(?:home|Users|var|usr|opt)\/[^\s:]+/g, '[path]');
-  
-  // Remove common secret patterns
-  sanitized = sanitized.replace(/(?:api[_-]?key|secret|password|token)\s*[:=]\s*['"]?[^'"\s]+['"]?/gi, '[REDACTED]');
-  
-  // Truncate if too long
-  if (sanitized.length > CONFIG.maxErrorLength) {
-    sanitized = sanitized.substring(0, CONFIG.maxErrorLength) + '\n... (truncated)';
-  }
-  
-  return sanitized;
-}
-
-/**
  * Main function that runs the wrapped command
- * 
+ *
  * WHY we use spawn() instead of exec():
  * - spawn() streams output in real-time (better UX)
  * - exec() buffers everything (user waits too long)
  */
 async function runCommand(command, args, options) {
   const formatter = new Formatter();
-  const errorListener = new ErrorListener();
+  const output = new OutputAnalyzer(new ErrorListener());
   const history = new HistoryService();
 
   const provider = (options.provider || CONFIG.provider).toLowerCase();
@@ -150,68 +128,91 @@ async function runCommand(command, args, options) {
     }
   }
 
-  // Spawn the child process
   // stdio: ['inherit', 'pipe', 'pipe'] means:
   // - stdin: inherited (user can type input)
-  // - stdout: piped (we capture and forward it)
-  // - stderr: piped (we capture, analyze, then forward it)
-  // 
-  // We join command + args into a single shell string to avoid Node.js 24+
-  // DEP0190 warning ("Passing args to a child process with shell option true
-  // can lead to security vulnerabilities"). This is safe here because the
-  // user controls the input (they typed the command themselves).
-  const fullCommand = [command, ...args].join(' ');
-  const child = spawn(fullCommand, [], {
+  // - stdout and stderr: piped (we forward them right away and keep a copy)
+  const child = spawnCommand(command, args, {
     stdio: ['inherit', 'pipe', 'pipe'],
-    shell: true,  // Required for Windows compatibility
-    env: { ...process.env, FORCE_COLOR: '1' }  // Preserve colors
+    env: { FORCE_COLOR: '1' }  // Preserve colors
   });
 
-  let stderrBuffer = '';
-  let errorDetected = false;
+  const explainedAt = new Map();   // error signature -> when it was explained
+  let explaining = Promise.resolve();  // explanations are printed one at a time
+  let quietTimer = null;
+  let waitingSince = null;
+  let interrupted = false;
+  let finished = false;
 
-  // Forward stdout immediately (no delay)
-  child.stdout.on('data', (data) => {
-    process.stdout.write(data);
-  });
+  const explain = async (found) => {
+    const signature = errorSignature(found);
+    const last = explainedAt.get(signature);
+    if (last !== undefined && Date.now() - last < CONFIG.repeatAfterMs) return;
+    explainedAt.set(signature, Date.now());
 
-  // Capture and analyze stderr
-  child.stderr.on('data', (data) => {
-    const text = data.toString();
-    
-    // Always show the original error first
-    process.stderr.write(data);
-    
-    // Buffer stderr for analysis
-    stderrBuffer += text;
-    
-    // Check if this looks like an error
-    if (errorListener.detectError(text)) {
-      errorDetected = true;
+    const { text, analysis } = found;
+    console.log(''); // Blank line for readability
+
+    let explanation = analysis.localExplanation;
+    if (aiAvailable) {
+      explanation = await explainWithAI(text, analysis, aiService, formatter);
+    } else {
+      formatter.printPatternExplanation(analysis);
     }
-  });
+    try { history.saveError({ ...analysis, fullText: text }, explanation, [command, ...args].join(' ')); } catch {}
+  };
 
-  // When process ends, analyze collected errors
-  child.on('close', async (exitCode) => {
-    if (errorDetected && stderrBuffer.trim()) {
-      // Analyze the error
-      const analysis = errorListener.analyzeError(stderrBuffer);
-      
-      if (analysis.isError) {
-        console.log(''); // Blank line for readability
-        
-        // Try AI explanation if available
-        if (aiAvailable && options.ai !== false) {
-          const explanation = await explainWithAI(stderrBuffer, analysis, aiService, formatter);
-          try { history.saveError({ ...analysis, fullText: stderrBuffer }, explanation, `${command} ${args.join(' ')}`); } catch {}
-        } else {
-          // Fall back to pattern-based explanation
-          formatter.printPatternExplanation(analysis);
-          try { history.saveError({ ...analysis, fullText: stderrBuffer }, analysis.localExplanation, `${command} ${args.join(' ')}`); } catch {}
-        }
-      }
+  // Servers and watchers never exit, so explain their errors while they run,
+  // once the output pauses and the whole stack trace has arrived
+  const checkWhileRunning = () => {
+    waitingSince = null;
+    if (finished || interrupted) return;
+    const found = output.findError({ failed: false });
+    if (!found) return;
+    output.reset();
+    explaining = explaining.then(() => explain(found));
+  };
+
+  const forward = (stream, target) => {
+    const decoder = new StringDecoder('utf8');  // characters can be split across chunks
+    child[stream].on('data', (data) => {
+      // Always show the original output first
+      target.write(data);
+      output.add(stream, decoder.write(data));
+
+      waitingSince ??= Date.now();
+      const wait = Math.min(CONFIG.liveQuietMs, Math.max(0, waitingSince + CONFIG.liveMaxWaitMs - Date.now()));
+      clearTimeout(quietTimer);
+      quietTimer = setTimeout(checkWhileRunning, wait);
+    });
+  };
+  forward('stdout', process.stdout);
+  forward('stderr', process.stderr);
+
+  // Ctrl+C reaches the command too, so let it shut down cleanly and then exit
+  // with its code. Outside a terminal the signal must be passed on.
+  for (const signal of ['SIGINT', 'SIGTERM']) {
+    process.on(signal, () => {
+      if (finished) process.exit(toExitCode(null, signal));
+      interrupted = true;
+      if (signal === 'SIGTERM' || !process.stdin.isTTY) child.kill(signal);
+    });
+  }
+
+  // When the command ends, explain what is left
+  child.on('close', async (code, signal) => {
+    finished = true;
+    clearTimeout(quietTimer);
+    const exitCode = toExitCode(code, signal);
+
+    if (!interrupted) {
+      await explaining;
+      const found = output.findError({ failed: exitCode !== 0 });
+      // After a live explanation, "npm error Lifecycle script failed" and
+      // similar closing lines are not a new error
+      const isNew = found && (explainedAt.size === 0 || output.hasStackTrace(found.text));
+      if (isNew) await explain(found);
     }
-    
+
     // Exit with the same code as the child process
     process.exit(exitCode);
   });
@@ -225,7 +226,8 @@ async function runCommand(command, args, options) {
       console.error(chalk.yellow(`\n💡 Tip: Make sure "${command}" is installed and in your PATH.`));
     }
     
-    process.exit(1);
+    // Same codes a shell uses: 127 = not found, 126 = not allowed to run
+    process.exit({ ENOENT: 127, EACCES: 126 }[err.code] ?? 1);
   });
 }
 
@@ -270,7 +272,7 @@ async function explainWithAI(errorText, analysis, aiService, formatter) {
 
   try {
     // Sanitize the error before sending to AI
-    const sanitizedError = sanitizeError(errorText);
+    const sanitizedError = sanitizeError(errorText, CONFIG.maxErrorLength);
     
     const explanation = await aiService.explainError(sanitizedError, analysis.language);
     spinner.stop();

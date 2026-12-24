@@ -15,7 +15,15 @@
 
 import { join } from 'path';
 import { homedir } from 'os';
-import { mkdirSync, existsSync, readFileSync, writeFileSync } from 'fs';
+import { mkdirSync, existsSync, readFileSync, writeFileSync, chmodSync } from 'fs';
+import { redactSecrets } from './sanitize.js';
+
+/**
+ * Remove passwords, tokens and keys from every text field of an entry
+ */
+function redactEntry(entry) {
+  return Object.fromEntries(Object.entries(entry).map(([key, value]) => [key, redactSecrets(value)]));
+}
 
 export class HistoryService {
   constructor(filePath = null) {
@@ -39,7 +47,11 @@ export class HistoryService {
     try {
       if (existsSync(this.filePath)) {
         const content = readFileSync(this.filePath, 'utf-8');
-        return JSON.parse(content);
+        const data = JSON.parse(content);
+        // Versions before 1.2.1 stored errors unredacted, so clean old entries
+        // too. They are written back the next time an error is saved.
+        data.errors = data.errors.map(redactEntry);
+        return data;
       }
     } catch (err) {
       // Silently fail and use default
@@ -57,7 +69,9 @@ export class HistoryService {
    */
   save() {
     try {
-      writeFileSync(this.filePath, JSON.stringify(this.data, null, 2));
+      // Only the current user can read the file
+      writeFileSync(this.filePath, JSON.stringify(this.data, null, 2), { mode: 0o600 });
+      chmodSync(this.filePath, 0o600);
     } catch (err) {
       // Silently fail - history is not critical
     }
@@ -67,13 +81,14 @@ export class HistoryService {
    * Save an error and its explanation
    */
   saveError(error, explanation, command = null) {
-    const entry = {
+    const fullText = redactSecrets(error.fullText) || null;
+    const entry = redactEntry({
       id: this.data.nextId++,
       timestamp: new Date().toISOString(),
       language: error.language || null,
       errorType: error.errorType || null,
       errorMessage: error.errorMessage || null,
-      errorFull: (error.fullText && error.fullText.length > 2000) ? error.fullText.substring(0, 2000) + '... (truncated)' : (error.fullText || null),
+      errorFull: fullText && fullText.length > 2000 ? fullText.substring(0, 2000) + '... (truncated)' : fullText,
       filePath: error.file || null,
       lineNumber: error.line || null,
       explanationWhat: explanation?.what || null,
@@ -82,7 +97,7 @@ export class HistoryService {
       explanationExample: explanation?.example || null,
       command: command,
       helpful: null
-    };
+    });
 
     this.data.errors.push(entry);
     
