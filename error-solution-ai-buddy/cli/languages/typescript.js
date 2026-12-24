@@ -2,6 +2,8 @@
  * TypeScript - recognizing compiler errors and reading their details
  */
 
+import { typescriptExplanations } from './typescript-explanations.js';
+
 // src/app.ts(3,7): error TS2322: Type 'string' is not assignable to type 'number'.
 const PLAIN = /^(.+?)\((\d+),(\d+)\): error (TS\d+): (.+)$/m;
 // src/app.ts:3:7 - error TS2322: ...   (tsc in a terminal, and ts-node)
@@ -24,5 +26,5 @@ export const typescript = {
     return { errorType, errorMessage };
   },
 
-  explanations: {},
+  explanations: typescriptExplanations,
 };

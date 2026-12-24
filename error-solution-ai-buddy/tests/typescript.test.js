@@ -1,5 +1,6 @@
 import { describe, it } from 'node:test';
 import assert from 'node:assert';
+import { typescriptExplanations } from '../cli/languages/typescript-explanations.js';
 import { ErrorListener } from '../cli/error-listener.js';
 
 const analyze = text => new ErrorListener().analyzeError(text);
@@ -33,5 +34,23 @@ describe('TypeScript detection', () => {
   it('is not confused with JavaScript or C#', () => {
     assert.strictEqual(analyze("node_modules/x/index.d.ts(1,1): error TS1005: ';' expected.\n").language, 'typescript');
     assert.strictEqual(analyze("App.cs(3,7): error CS0103: The name 'x' does not exist\n").language, 'csharp');
+  });
+});
+
+describe('TypeScript explanations', () => {
+  const missing = module =>
+    analyze("a.ts(1,1): error TS2307: Cannot find module '" + module + "' or its corresponding type declarations.").localExplanation;
+
+  it('suggests installing a package, but not a file', () => {
+    assert.match(missing('express').example, /npm install express\n.*@types\/express /);
+    assert.match(missing('@scope/tool/part').example, /npm install @scope\/tool\n.*@types\/scope__tool /);
+    assert.doesNotMatch(missing('./utils').example, /npm install/);
+  });
+
+  it('is complete for every known code', () => {
+    for (const [code, { default: entry }] of Object.entries(typescriptExplanations)) {
+      const explanation = typeof entry === 'function' ? entry({ errorMessage: '' }) : entry;
+      for (const field of ['what', 'why', 'fix', 'example']) assert.ok(explanation[field], code + ' ' + field);
+    }
   });
 });
