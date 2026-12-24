@@ -83,9 +83,30 @@ Put `error-solution-ai-buddy` in front of the command you normally run:
 ```bash
 error-solution-ai-buddy node app.js        # instead of: node app.js
 error-solution-ai-buddy npm start          # instead of: npm start
+error-solution-ai-buddy python app.py      # instead of: python app.py
 error-solution-ai-buddy java MyApp         # instead of: java MyApp
 error-solution-ai-buddy dotnet run         # instead of: dotnet run
 ```
+
+Or send it the output of another command, or a log file:
+
+```bash
+npm run build 2>&1 | error-solution-ai-buddy
+error-solution-ai-buddy < error.log
+```
+
+With a pipe, the exit code of the first command is lost, so put `error-solution-ai-buddy` in front instead when a script or CI job depends on it.
+
+### Look back at past errors
+
+```bash
+error-solution-ai-buddy history              # the latest errors
+error-solution-ai-buddy history KeyError     # only errors containing this text
+error-solution-ai-buddy history --id 12      # one error with its explanation
+error-solution-ai-buddy history --stats      # your most common errors
+```
+
+When an error comes back, you're told how often you've seen it before.
 
 ### Options
 
@@ -100,6 +121,7 @@ error-solution-ai-buddy dotnet run         # instead of: dotnet run
 
 | Command | What it does |
 |---|---|
+| `error-solution-ai-buddy history [words]` | List, search or open past errors |
 | `error-solution-ai-buddy examples` | Show usage examples |
 | `error-solution-ai-buddy config` | Show the current provider, model and whether an API key is set |
 
@@ -115,6 +137,8 @@ error-solution-ai-buddy dotnet run         # instead of: dotnet run
 | Language | Detected errors include |
 |---|---|
 | JavaScript / Node.js | `TypeError`, `ReferenceError`, `SyntaxError`, missing modules |
+| TypeScript | `TSxxxx` compiler errors from `tsc` and `ts-node` |
+| Python | `ModuleNotFoundError`, `TypeError`, `KeyError`, `IndentationError` and other tracebacks, pytest failures |
 | Java | `NullPointerException`, `ArrayIndexOutOfBoundsException`, `ClassNotFoundException`, compile errors |
 | C# / .NET | `NullReferenceException`, `IndexOutOfRangeException`, `CSxxxx` compiler errors |
 
@@ -184,7 +208,7 @@ Restart your terminal. If it still fails, check that npm's global bin folder is 
 git clone https://github.com/sithija-jayasinghe/error-solution-ai-buddy.git
 cd error-solution-ai-buddy/error-solution-ai-buddy
 npm install
-npm test          # 120 tests, Node's built-in test runner
+npm test          # 167 tests, Node's built-in test runner
 npm link          # use your local copy as the global command
 ```
 
@@ -195,6 +219,8 @@ error-solution-ai-buddy/
 │   ├── run-child.js        # starts the wrapped command
 │   ├── output-analyzer.js  # decides whether there is an error to explain
 │   ├── error-listener.js   # language detection and error patterns
+│   ├── languages/          # Python and TypeScript: detection and explanations
+│   ├── history-view.js     # output of the history command
 │   └── formatter.js        # terminal output
 ├── backend/src/
 │   ├── ai/prompt.js                    # shared prompt + response parsing
@@ -220,10 +246,11 @@ Pushing the tag runs the tests and creates the GitHub Release automatically, usi
 
 ## Roadmap
 
-- [ ] Python and Go error patterns
+- [x] Python and TypeScript error patterns
+- [ ] Go and Rust error patterns
 - [x] Optional cloud model (bring your own Gemini API key) for people who can't run Ollama
 - [ ] More cloud providers (OpenAI, Claude)
-- [ ] `error-solution-ai-buddy history` command to search past errors
+- [x] `error-solution-ai-buddy history` command to search past errors
 - [ ] Publish the VS Code extension to the Marketplace
 
 ## Contributing
