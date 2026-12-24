@@ -41,7 +41,6 @@ const ERROR_PATTERNS = {
       /ENOENT|EACCES|ECONNREFUSED/,                    // System errors
     ],
     stackTraceIndicator: /at\s+(?:\S+\s+)?\(?.*:\d+:\d+\)?/,
-    fileLinePattern: /at\s+.*\(?(.*):(\d+):(\d+)\)?/,
   },
   
   java: {
@@ -272,6 +271,20 @@ using Newtonsoft.Json;
 };
 
 /**
+ * Find the line in the user's code: the first stack frame that is not inside
+ * Node.js or a package. Syntax errors have no such frame, but Node.js prints
+ * "/app/main.js:3" above them.
+ */
+function findJavaScriptLocation(errorText) {
+  const frames = [...errorText.matchAll(/^\s+at (?:.*\()?(?:async )?(?:file:\/\/)?([^()\n]+?):(\d+):(\d+)\)?\s*$/gm)]
+    .filter(([, file]) => !file.startsWith('node:'));
+  const frame = frames.find(([, file]) => !file.includes('node_modules'));
+  const header = errorText.match(/^(?:file:\/\/)?((?:\/|[A-Za-z]:\\).+?):(\d+)$/m);
+  const [, file = null, line = null, column = null] = frame ?? header ?? frames[0] ?? [];
+  return { file, line, column };
+}
+
+/**
  * Look up an explanation by exact error type, then by text in the message
  */
 function findExplanation(explanations, analysis) {
@@ -355,7 +368,9 @@ export class ErrorListener {
     }
 
     // Extract file and line number
-    if (langPatterns.fileLinePattern) {
+    if (analysis.language === 'javascript') {
+      Object.assign(analysis, findJavaScriptLocation(errorText));
+    } else if (langPatterns.fileLinePattern) {
       const fileMatch = errorText.match(langPatterns.fileLinePattern);
       if (fileMatch) {
         analysis.file = fileMatch[1];

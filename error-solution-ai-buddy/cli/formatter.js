@@ -12,6 +12,7 @@
 
 import chalk from 'chalk';
 import boxen from 'boxen';
+import { isAbsolute, relative } from 'path';
 
 export class Formatter {
   constructor(options = {}) {
@@ -93,6 +94,9 @@ export class Formatter {
       if (analysis.errorType) {
         content += chalk.gray(`Error: ${analysis.errorType}`) + '\n';
       }
+      if (analysis.file) {
+        content += chalk.gray(`At: ${this.formatLocation(analysis)}`) + '\n';
+      }
       content += '\n';
     }
 
@@ -146,11 +150,7 @@ export class Formatter {
     }
     
     if (analysis.file) {
-      content += chalk.gray(`File: ${analysis.file}`) + '\n';
-    }
-    
-    if (analysis.line) {
-      content += chalk.gray(`Line: ${analysis.line}`) + '\n';
+      content += chalk.gray(`At: ${this.formatLocation(analysis)}`) + '\n';
     }
 
     content += '\n';
@@ -169,6 +169,16 @@ export class Formatter {
     });
 
     console.log(box);
+  }
+
+  /**
+   * Format a location as file:line, which most terminals make clickable.
+   * Files in the current folder are shown without the full path.
+   */
+  formatLocation({ file, line }) {
+    const relativePath = relative(process.cwd(), file);
+    const shown = isAbsolute(file) && !relativePath.startsWith('..') ? relativePath : file;
+    return line ? `${shown}:${line}` : shown;
   }
 
   /**
