@@ -73,6 +73,8 @@ export const typescriptExplanations = {
   TS2304: { default: unknownName },
   TS2580: { default: unknownName },
   TS2582: { default: unknownName },
+  TS2591: { default: unknownName },
+  TS2593: { default: unknownName },
   TS2307: { default: missingModule },
   TS7016: { default: missingModule },
   TS2322: { default: wrongType },

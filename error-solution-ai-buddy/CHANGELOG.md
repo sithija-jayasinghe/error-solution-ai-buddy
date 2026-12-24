@@ -10,7 +10,7 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and
 - When an error comes back, you're told how often you've seen it and how to open the last one. Without AI, an explanation saved earlier is shown again.
 - `errbuddy history` lists past errors. Add words to search, `--id 12` to open one, or `--stats` for your most common errors.
 - Python errors are recognized, including chained tracebacks and pytest failures, with built-in explanations for 20 common error types. A missing module shows its real install name, such as `opencv-python` for `cv2`.
-- TypeScript compiler errors are recognized, in both formats that `tsc` prints, with built-in explanations for 19 common error codes.
+- TypeScript compiler errors are recognized, in both formats that `tsc` prints, with built-in explanations for 21 common error codes.
 - Built-in explanations show the file and line of the error in your own code.
 
 ### Fixed
