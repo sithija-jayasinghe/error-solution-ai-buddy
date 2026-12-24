@@ -138,15 +138,20 @@ export class HistoryService {
   }
 
   /**
-   * Search errors by type or message
+   * Get one error by its number
+   */
+  getById(id) {
+    return this.data.errors.find(e => e.id === id) ?? null;
+  }
+
+  /**
+   * Search errors by type, message, output or command
    */
   search(query, limit = 20) {
     const lowerQuery = query.toLowerCase();
     return this.data.errors
-      .filter(e => 
-        (e.errorType && e.errorType.toLowerCase().includes(lowerQuery)) ||
-        (e.errorMessage && e.errorMessage.toLowerCase().includes(lowerQuery))
-      )
+      .filter(e => [e.errorType, e.errorMessage, e.errorFull, e.command]
+        .some(text => text?.toLowerCase().includes(lowerQuery)))
       .slice(-limit)
       .reverse();
   }

@@ -18,6 +18,7 @@ import { StringDecoder } from 'string_decoder';
 import { ErrorListener } from './error-listener.js';
 import { Formatter } from './formatter.js';
 import { OutputAnalyzer, errorSignature } from './output-analyzer.js';
+import { formatEntry, formatList, formatStats } from './history-view.js';
 import { spawnCommand, toExitCode } from './run-child.js';
 import { AIService } from '../backend/src/ai/ollama-service.js';
 import { GeminiService, GEMINI_DEFAULT_MODEL, GEMINI_KEY_URL } from '../backend/src/ai/gemini-service.js';
@@ -106,6 +107,46 @@ program
       console.log(`  Ollama URL:    ${chalk.gray(CONFIG.ollamaUrl)}`);
     }
     console.log('');
+  });
+
+// History command
+program
+  .command('history')
+  .description('List, search or open past errors')
+  .argument('[words...]', 'Only errors containing this text')
+  .option('-n, --limit <count>', 'How many errors to list', '10')
+  .option('--id <number>', 'Show one error with its explanation')
+  .option('--stats', 'Show your most common errors')
+  .action((words, options) => {
+    const history = new HistoryService();
+    const fail = (message) => {
+      console.error(chalk.red(`❌ ${message}`));
+      process.exitCode = 1;
+    };
+
+    if (options.stats) {
+      console.log(formatStats(history.getStats(), language => new Formatter().formatLanguage(language)));
+      return;
+    }
+
+    if (options.id !== undefined) {
+      const entry = history.getById(Number(options.id));
+      if (!entry) return fail(`No saved error with the number ${options.id}.`);
+      console.log(formatEntry(entry));
+      return;
+    }
+
+    const limit = Number(options.limit);
+    if (!Number.isInteger(limit) || limit < 1) return fail('--limit must be a whole number above 0.');
+
+    const query = words.join(' ');
+    const entries = query ? history.search(query, limit) : history.getRecent(limit);
+    if (entries.length === 0) {
+      console.log(query ? `No saved errors contain "${query}".` : 'No saved errors yet.');
+      return;
+    }
+    console.log(formatList(entries));
+    console.log(chalk.gray(`\nOpen one with: ${program.name()} history --id ${entries[0].id}`));
   });
 
 /**
