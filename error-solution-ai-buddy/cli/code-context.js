@@ -16,6 +16,14 @@ const LINES_AROUND = 5;
 const MAX_LINE_LENGTH = 200;
 const MAX_FILE_SIZE = 1024 * 1024;
 
+/**
+ * Whether the AI may see code. A local one may, unless turned off with
+ * --no-code. A cloud one may not, unless allowed with --code.
+ */
+export function shouldShowCode(choice, { isLocal }) {
+  return choice ?? isLocal === true;
+}
+
 /** The path relative to the folder, or null if the file is not ours to read */
 function allowedPath(file, folder) {
   // Real paths, so a link cannot lead outside the folder

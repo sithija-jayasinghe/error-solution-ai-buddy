@@ -16,7 +16,7 @@
 import { Command } from 'commander';
 import { StringDecoder } from 'string_decoder';
 import { ErrorListener } from './error-listener.js';
-import { readCodeContext } from './code-context.js';
+import { readCodeContext, shouldShowCode } from './code-context.js';
 import { Formatter } from './formatter.js';
 import { OutputAnalyzer, errorSignature } from './output-analyzer.js';
 import { formatEntry, formatList, formatSeenBefore, formatStats, savedExplanation } from './history-view.js';
@@ -61,7 +61,8 @@ program
   .option('--provider <name>', `AI provider: ollama (local, default) or gemini (cloud, needs GEMINI_API_KEY)`)
   .option('--model <model>', `Model to use (default: qwen2.5:0.5b for Ollama, ${GEMINI_DEFAULT_MODEL} for Gemini)`)
   .option('--offline', 'Force offline mode (pattern matching only)')
-  .option('--no-code', 'Do not show the AI the code around the error')
+  .option('--code', 'Let a cloud AI see the lines of code around the error (a local AI always does)')
+  .option('--no-code', 'Do not show any AI the code around the error')
   .option('--from-command <text>', 'With piped input: the failed command it came from')
   .action(async (command, args, options) => {
     if (command) {
@@ -386,11 +387,16 @@ function printSetupHelp(provider, model) {
  * Get AI explanation for an error
  */
 async function explainWithAI(errorText, analysis, aiService, formatter, options) {
-  // Code is only shown to an AI on this computer
-  const code = options.code !== false && aiService.isLocal ? readCodeContext(analysis) : null;
+  const name = aiService.name || 'AI';
+  // Code leaves this computer only when the user asks for it
+  const code = shouldShowCode(options.code, aiService) ? readCodeContext(analysis) : null;
+  if (code && !aiService.isLocal) {
+    const lines = code.count === 1 ? '1 line' : `${code.count} lines`;
+    console.log(chalk.gray(`Sending ${lines} of ${code.file} to ${name}.`));
+  }
   const ora = (await import('ora')).default;
   const spinner = ora({
-    text: `Asking ${aiService.name || 'AI'} for an explanation...`,
+    text: `Asking ${name} for an explanation...`,
     color: 'cyan'
   }).start();
 

@@ -3,7 +3,16 @@ import assert from 'node:assert';
 import { mkdirSync, mkdtempSync, rmSync, symlinkSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { dirname, join } from 'node:path';
-import { readCodeContext } from '../cli/code-context.js';
+import { readCodeContext, shouldShowCode } from '../cli/code-context.js';
+
+describe('shouldShowCode()', () => {
+  it('is on for local AI and opt-in for the cloud', () => {
+    const [local, cloud] = [{ isLocal: true }, { isLocal: false }];
+    assert.deepStrictEqual([undefined, true, false].map(choice => shouldShowCode(choice, local)), [true, true, false]);
+    assert.deepStrictEqual([undefined, true, false].map(choice => shouldShowCode(choice, cloud)), [false, true, false]);
+    assert.strictEqual(shouldShowCode(undefined, {}), false);
+  });
+});
 
 describe('readCodeContext()', () => {
   let root;
