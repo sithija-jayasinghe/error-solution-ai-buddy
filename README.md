@@ -97,6 +97,27 @@ error-solution-ai-buddy < error.log
 
 With a pipe, the exit code of the first command is lost, so put `error-solution-ai-buddy` in front instead when a script or CI job depends on it.
 
+### Explain the last failure
+
+Forgot to put it in front? Set up the `why` command once, for zsh or bash:
+
+```bash
+error-solution-ai-buddy init
+```
+
+This prints one line to add to your shell's startup file. After that, type `why` when a command fails:
+
+```text
+$ node app.js
+TypeError: Cannot read properties of undefined (reading 'name')
+$ why
+This runs the command again to read its error:
+  node app.js
+Run it? [y/N]
+```
+
+Terminals don't keep the output of a command, so `why` has to run it again. It always asks first: say no if running it twice could do harm, such as a deploy. A "command not found" error is explained without running anything.
+
 ### Look back at past errors
 
 ```bash
@@ -115,12 +136,15 @@ When an error comes back, you're told how often you've seen it before.
 | `--provider <name>` | `ollama` (local, default) or `gemini` (cloud, needs `GEMINI_API_KEY`) |
 | `--model <name>` | Use a different model, e.g. `--model llama3.2` for Ollama or `--model gemini-3.8-flash` for Gemini |
 | `--offline` | Skip AI and use built-in pattern matching only |
+| `--no-code` | Don't show the AI the lines of code around the error |
+| `--code` | Let a cloud AI see those lines too (off by default) |
 | `--no-ai` | Show errors without any explanation |
 | `-V, --version` | Show the installed version |
 | `-h, --help` | Show help |
 
 | Command | What it does |
 |---|---|
+| `error-solution-ai-buddy init [shell]` | Set up the `why` command for zsh or bash |
 | `error-solution-ai-buddy history [words]` | List, search or open past errors |
 | `error-solution-ai-buddy examples` | Show usage examples |
 | `error-solution-ai-buddy config` | Show the current provider, model and whether an API key is set |
@@ -171,6 +195,8 @@ Want the design reasoning? See [architecture](https://github.com/sithija-jayasin
 ## Privacy
 
 - By default the AI runs **100% locally** through Ollama. Nothing is sent to the cloud.
+- A local AI also sees up to 11 lines of code around the error, so it can explain your actual code. Only source files inside the current folder are read, never hidden files or `node_modules`, and anything that looks like a secret is removed. Turn this off with `--no-code`.
+- A cloud AI never gets your code unless you add `--code`. This includes models that Ollama runs in its own cloud, with names ending in `cloud`.
 - The cloud provider is **opt-in only**: error-solution-ai-buddy talks to Gemini only when you pass `--provider gemini` or set `ERRBUDDY_PROVIDER=gemini`. In that mode the sanitized error text is sent to Google's Gemini API and is handled under [Google's terms](https://ai.google.dev/gemini-api/terms) (on the free tier, Google may use it to improve its products).
 - Your API key is read from `GEMINI_API_KEY` and sent in a request header, never in a URL or command-line argument.
 - Before an error reaches the model, absolute file paths (`/Users/...`, `C:\Users\...`) are replaced with `[path]` and values that look like API keys, tokens or passwords are replaced with `[REDACTED]`.
@@ -208,7 +234,7 @@ Restart your terminal. If it still fails, check that npm's global bin folder is 
 git clone https://github.com/sithija-jayasinghe/error-solution-ai-buddy.git
 cd error-solution-ai-buddy/error-solution-ai-buddy
 npm install
-npm test          # 167 tests, Node's built-in test runner
+npm test          # 206 tests, Node's built-in test runner
 npm link          # use your local copy as the global command
 ```
 
@@ -219,8 +245,10 @@ error-solution-ai-buddy/
 │   ├── run-child.js        # starts the wrapped command
 │   ├── output-analyzer.js  # decides whether there is an error to explain
 │   ├── error-listener.js   # language detection and error patterns
-│   ├── languages/          # Python and TypeScript: detection and explanations
+│   ├── languages/          # Python, TypeScript and shell: detection and explanations
 │   ├── history-view.js     # output of the history command
+│   ├── code-context.js     # reads the code around an error
+│   ├── shell-init.js       # the "why" command for zsh and bash
 │   └── formatter.js        # terminal output
 ├── backend/src/
 │   ├── ai/prompt.js                    # shared prompt + response parsing
@@ -250,6 +278,9 @@ Pushing the tag runs the tests and creates the GitHub Release automatically, usi
 - [ ] Go and Rust error patterns
 - [x] Optional cloud model (bring your own Gemini API key) for people who can't run Ollama
 - [ ] More cloud providers (OpenAI, Claude)
+- [x] `why` command that explains the last failure
+- [x] Explanations that use the failing lines of your code
+- [ ] `why` for fish and PowerShell
 - [x] `error-solution-ai-buddy history` command to search past errors
 - [ ] Publish the VS Code extension to the Marketplace
 

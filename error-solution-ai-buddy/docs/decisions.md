@@ -190,7 +190,7 @@ sanitized = text.replace(/api[_-]?key\s*[:=]\s*\S+/gi, '[REDACTED]');
 1. **Strip all absolute paths**
 2. **Remove usernames from paths**
 3. **Redact common secret patterns**
-4. **Never send file contents**
+4. **Never send code to a cloud AI unless the user adds `--code`.** Since 1.4.0 a local AI sees up to 11 lines around the error, from source files in the current folder only. The file name comes from the error text, which can be a log from anywhere, so nothing outside the folder is read.
 5. **Truncate long errors**
 
 ## Decision 7: Phase 2 for VS Code

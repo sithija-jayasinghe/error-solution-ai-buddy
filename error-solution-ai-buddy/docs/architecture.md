@@ -251,7 +251,7 @@ Parsed Object:
 2. Usernames from paths → stripped
 3. Environment variables → never captured
 4. API keys in error messages → redacted
-5. Full source code → only error text
+5. Full source code → a local AI sees up to 11 lines around the error, a cloud AI only with `--code`
 
 ### What We Log Locally
 
