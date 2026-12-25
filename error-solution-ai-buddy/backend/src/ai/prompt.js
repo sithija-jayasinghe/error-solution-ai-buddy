@@ -38,9 +38,8 @@ const LANGUAGE_TIPS = {
 /**
  * Build the prompt for the AI
  * @param code - The code around the error, from readCodeContext(), if any
- * @param known - The built-in explanation of this kind of error, if any
  */
-export function buildPrompt(errorText, language, code = null, known = null) {
+export function buildPrompt(errorText, language, code = null) {
   const langName = {
     javascript: 'JavaScript/Node.js',
     java: 'Java',
@@ -53,7 +52,6 @@ export function buildPrompt(errorText, language, code = null, known = null) {
 
   return [
     `Explain this ${langName} error to a developer:\n\n\`\`\`\n${errorText}\n\`\`\``,
-    known && `What is generally true for this kind of error:\n${known.what} ${known.why} ${known.fix}`,
     LANGUAGE_TIPS[language],
     code && codeSection(code),
     'Remember to use the format: WHAT, WHY, FIX, EXAMPLE',
@@ -118,10 +116,21 @@ export function parseResponse(response) {
   if (result.example) {
     // Leave out remarks after the code: "``` In this example, ..."
     const block = result.example.match(/^```[^\n]*\n[\s\S]*?\n[ \t]*```/);
-    result.example = stripCodeFences(block ? block[0] : result.example);
+    result.example = stripLineNumbers(stripCodeFences(block ? block[0] : result.example));
   }
 
   return result;
+}
+
+/**
+ * Remove line numbers ("> 4 | "), which models copy from the code they are shown
+ */
+function stripLineNumbers(code) {
+  const number = /^[> ]*\d+ \|(?: |$)/;
+  const lines = code.split('\n');
+  return lines.every(line => !line.trim() || number.test(line))
+    ? lines.map(line => line.replace(number, '')).join('\n').trim()
+    : code;
 }
 
 /**
