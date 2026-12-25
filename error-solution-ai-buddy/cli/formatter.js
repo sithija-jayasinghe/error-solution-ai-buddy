@@ -33,7 +33,7 @@ export class Formatter {
    * }
    */
   printAIExplanation(explanation) {
-    const header = this.useEmoji ? '🤖 Error Buddy Explanation:' : '[Error Buddy]';
+    const header = this.useEmoji ? '🤖 AI answer (can be wrong):' : '[AI answer, can be wrong]';
     
     let content = '';
     
@@ -75,9 +75,9 @@ export class Formatter {
   }
 
   /**
-   * Print pattern-based explanation (when AI is unavailable)
+   * Print the built-in explanation, on its own or above an AI answer
    */
-  printPatternExplanation(analysis) {
+  printPatternExplanation(analysis, { offline = true } = {}) {
     if (!analysis.localExplanation) {
       this.printGenericHelp(analysis);
       return;
@@ -119,7 +119,7 @@ export class Formatter {
     }
 
     // Offline notice
-    content += '\n\n' + chalk.gray.italic('(Offline mode - start Ollama for AI explanations)');
+    if (offline) content += '\n\n' + chalk.gray.italic('(Offline mode - start Ollama for AI explanations)');
 
     const box = boxen(content.trim(), {
       title: header,

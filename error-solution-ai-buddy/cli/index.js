@@ -394,6 +394,10 @@ async function explainWithAI(errorText, analysis, aiService, formatter, options)
     const lines = code.count === 1 ? '1 line' : `${code.count} lines`;
     console.log(chalk.gray(`Sending ${lines} of ${code.file} to ${name}.`));
   }
+  // A small model is often wrong, so its answer never replaces the built-in one
+  const hasBuiltIn = Boolean(analysis.localExplanation);
+  if (hasBuiltIn) formatter.printPatternExplanation(analysis, { offline: false });
+
   const ora = (await import('ora')).default;
   const spinner = ora({
     text: `Asking ${name} for an explanation...`,
@@ -411,9 +415,9 @@ async function explainWithAI(errorText, analysis, aiService, formatter, options)
     return explanation;
   } catch (err) {
     spinner.stop();
-    console.log(chalk.yellow('⚠️  AI explanation failed. Showing pattern-based help:'));
+    console.log(chalk.yellow('⚠️  AI explanation failed.'));
     if (err && err.message) console.log(chalk.gray(`   ${err.message}`));
-    formatter.printPatternExplanation(analysis);
+    if (!hasBuiltIn) formatter.printGenericHelp(analysis);
     return analysis.localExplanation;
   }
 }

@@ -5,6 +5,9 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and
 
 ## [Unreleased]
 
+### Changed
+- The built-in explanation is now always shown first, with the AI answer below it, so a wrong AI answer can't hide a correct explanation.
+
 ## [1.4.1] - 2026-12-25
 
 ### Fixed
