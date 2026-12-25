@@ -58,7 +58,8 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        model: ['qwen2.5-coder:0.5b']
+        model: ['qwen2.5-coder:0.5b', 'qwen2.5-coder:1.5b']
+        variant: [old, new, known]
     env:
       MODEL: ${{ matrix.model }}
     steps:
@@ -78,4 +79,4 @@ jobs:
       - name: Use the command as a user would
         run: node cli/index.js --model "$MODEL" node tests/real-ai/cases/profile.js || true
       - name: Compare answers with and without the code
-        run: node tests/real-ai/run.js "$MODEL"
+        run: node tests/real-ai/run.js "$MODEL" ${{ matrix.variant }}
