@@ -23,11 +23,11 @@ const SECRET_PATTERNS = [
   [/\b(?:sk-[\w-]{16,}|gh[pousr]_\w{20,}|github_pat_\w{20,}|npm_\w{20,}|xox[a-z]-[\w-]{10,}|(?:AKIA|ASIA)[A-Z0-9]{16}|AIza[\w-]{30,}|eyJ[\w-]{8,}\.[\w-]{8,}\.[\w-]*)/g, REDACTED],
 
   // Command-line flags: --password hunter2
-  [/(--?[\w-]*(?:api[_-]?key|secret|password|passwd|token))(?:\s+|=)(?!-)(?:"[^"\r\n]*"|'[^'\r\n]*'|\S+)/gi, `$1 ${REDACTED}`],
+  [/(--?[\w-]*(?:(?:api|access|secret|private)[_-]?key|secret|password|passwd|token))(?:\s+|=)(?!-)(?:"[^"\r\n]*"|'[^'\r\n]*'|\S+)/gi, `$1 ${REDACTED}`],
 
   // key=value, key: value and "key": "value"
   // ("Unexpected token: x" is a syntax error, not a secret)
-  [/(?<!unexpected )(?:api[_-]?key|secret|password|passwd|token)["']?\s*[:=]\s*(?:"[^"\r\n]*"|'[^'\r\n]*'|[^'"\s]+)/gi, REDACTED],
+  [/(?<!unexpected )(?:(?:api|access|secret|private)[_-]?key|secret|password|passwd|token)["']?\s*[:=]\s*(?:"[^"\r\n]*"|'[^'\r\n]*'|[^'"\s]+)/gi, REDACTED],
 ];
 
 /**

@@ -9,6 +9,9 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and
 - Type `why` after a command fails to have it explained, without a prefix. Set it up for zsh or bash with `errbuddy init`. It asks before running the command again.
 - "Command not found" errors are explained offline, with the right next step for common tools such as `python`, `tsc` and `docker`.
 
+### Fixed
+- Secrets with names like `SECRET_KEY`, `access_key` and `private_key` are now removed from AI requests and the history file.
+
 ## [1.3.0] - 2026-12-24
 
 ### Added
