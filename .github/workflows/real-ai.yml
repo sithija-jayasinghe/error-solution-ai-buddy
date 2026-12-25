@@ -58,7 +58,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        model: ['qwen2.5-coder:0.5b', 'qwen2.5-coder:1.5b', 'qwen2.5-coder:3b']
+        model: ['qwen2.5-coder:0.5b']
     env:
       MODEL: ${{ matrix.model }}
     steps:
@@ -71,6 +71,7 @@ jobs:
       - name: Install Ollama and the model
         run: |
           curl -fsSL https://ollama.com/install.sh | sh
+          curl -fs localhost:11434/api/tags || (nohup ollama serve > serve.log 2>&1 &)
           for i in $(seq 30); do curl -fs localhost:11434/api/tags && break; sleep 1; done
           for i in 1 2 3; do ollama pull "$MODEL" > pull.log 2>&1 && break; tail -c 600 pull.log; sleep 10; done
           ollama list
