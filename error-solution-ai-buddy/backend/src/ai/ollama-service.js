@@ -24,6 +24,15 @@ export class AIService {
   }
 
   /**
+   * Whether everything stays on this computer. Ollama can also pass requests
+   * on to its own cloud, for models with names like "gpt-oss:120b-cloud".
+   */
+  get isLocal() {
+    const isThisComputer = ['localhost', '127.0.0.1', '[::1]'].includes(new URL(this.baseUrl).hostname);
+    return isThisComputer && !/[:-]cloud$/i.test(this.model);
+  }
+
+  /**
    * Check if Ollama is running and accessible
    */
   async checkConnection() {
@@ -61,8 +70,8 @@ export class AIService {
   /**
    * Get explanation for an error from Ollama
    */
-  async explainError(errorText, language = 'unknown') {
-    const prompt = this.buildPrompt(errorText, language);
+  async explainError(errorText, language = 'unknown', code = null) {
+    const prompt = this.buildPrompt(errorText, language, code);
     
     const controller = new AbortController();
     const timeoutId = setTimeout(() => controller.abort(), this.timeout);
@@ -122,8 +131,8 @@ export class AIService {
   /**
    * Build the prompt for the AI (shared with every provider)
    */
-  buildPrompt(errorText, language) {
-    return buildPrompt(errorText, language);
+  buildPrompt(errorText, language, code) {
+    return buildPrompt(errorText, language, code);
   }
 
   /**

@@ -35,6 +35,7 @@ export class GeminiService {
     this.baseUrl = baseUrl;
     this.timeout = 30000; // 30 second timeout
     this.name = 'Gemini';
+    this.isLocal = false;
   }
 
   /**
@@ -52,7 +53,7 @@ export class GeminiService {
   /**
    * Get explanation for an error from Gemini
    */
-  async explainError(errorText, language = 'unknown') {
+  async explainError(errorText, language = 'unknown', code = null) {
     if (!this.apiKey) {
       throw new Error(`GEMINI_API_KEY is not set. Create a free key at ${GEMINI_KEY_URL}`);
     }
@@ -71,7 +72,7 @@ export class GeminiService {
         },
         body: JSON.stringify({
           systemInstruction: { parts: [{ text: SYSTEM_PROMPT }] },
-          contents: [{ role: 'user', parts: [{ text: buildPrompt(errorText, language) }] }],
+          contents: [{ role: 'user', parts: [{ text: buildPrompt(errorText, language, code) }] }],
           generationConfig: {
             temperature: 0.1,  // Very low to prevent hallucinations
             maxOutputTokens: 600,

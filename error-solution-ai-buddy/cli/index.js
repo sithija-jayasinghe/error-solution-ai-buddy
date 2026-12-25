@@ -16,6 +16,7 @@
 import { Command } from 'commander';
 import { StringDecoder } from 'string_decoder';
 import { ErrorListener } from './error-listener.js';
+import { readCodeContext } from './code-context.js';
 import { Formatter } from './formatter.js';
 import { OutputAnalyzer, errorSignature } from './output-analyzer.js';
 import { formatEntry, formatList, formatSeenBefore, formatStats, savedExplanation } from './history-view.js';
@@ -60,6 +61,7 @@ program
   .option('--provider <name>', `AI provider: ollama (local, default) or gemini (cloud, needs GEMINI_API_KEY)`)
   .option('--model <model>', `Model to use (default: qwen2.5:0.5b for Ollama, ${GEMINI_DEFAULT_MODEL} for Gemini)`)
   .option('--offline', 'Force offline mode (pattern matching only)')
+  .option('--no-code', 'Do not show the AI the code around the error')
   .option('--from-command <text>', 'With piped input: the failed command it came from')
   .action(async (command, args, options) => {
     if (command) {
@@ -208,7 +210,7 @@ async function createExplainer(options) {
 
     let explanation = analysis.localExplanation;
     if (aiAvailable) {
-      explanation = await explainWithAI(text, analysis, aiService, formatter);
+      explanation = await explainWithAI(text, analysis, aiService, formatter, options);
     } else {
       // Without AI or a built-in explanation, one saved earlier is the best help
       explanation ??= savedExplanation(earlier);
@@ -383,7 +385,9 @@ function printSetupHelp(provider, model) {
 /**
  * Get AI explanation for an error
  */
-async function explainWithAI(errorText, analysis, aiService, formatter) {
+async function explainWithAI(errorText, analysis, aiService, formatter, options) {
+  // Code is only shown to an AI on this computer
+  const code = options.code !== false && aiService.isLocal ? readCodeContext(analysis) : null;
   const ora = (await import('ora')).default;
   const spinner = ora({
     text: `Asking ${aiService.name || 'AI'} for an explanation...`,
@@ -394,7 +398,7 @@ async function explainWithAI(errorText, analysis, aiService, formatter) {
     // Sanitize the error before sending to AI
     const sanitizedError = sanitizeError(errorText, CONFIG.maxErrorLength);
     
-    const explanation = await aiService.explainError(sanitizedError, analysis.language);
+    const explanation = await aiService.explainError(sanitizedError, analysis.language, code);
     spinner.stop();
     
     formatter.printAIExplanation(explanation);

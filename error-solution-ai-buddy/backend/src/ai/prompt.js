@@ -47,8 +47,9 @@ Remember: Developers are frustrated when they see errors. Be helpful and direct.
 
 /**
  * Build the prompt for the AI
+ * @param code - The code around the error, from readCodeContext(), if any
  */
-export function buildPrompt(errorText, language) {
+export function buildPrompt(errorText, language, code = null) {
   const langName = {
     javascript: 'JavaScript/Node.js',
     java: 'Java',
@@ -64,8 +65,20 @@ export function buildPrompt(errorText, language) {
 \`\`\`
 ${errorText}
 \`\`\`
-
+${code ? codeSection(code) : ''}
 Remember to use the format: WHAT, WHY, FIX, EXAMPLE`;
+}
+
+function codeSection({ file, line, text }) {
+  return `
+The code in ${file}. The error was reported at line ${line}, marked with ">":
+
+\`\`\`
+${text}
+\`\`\`
+
+Base the WHY and FIX on this code and use its real names. The cause can be on another line.
+`;
 }
 
 /**
