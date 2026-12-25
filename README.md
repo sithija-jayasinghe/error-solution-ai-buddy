@@ -27,7 +27,7 @@ When an error shows up, most of us copy it, open a browser, paste it into a sear
 - **Private by default.** The AI runs locally through [Ollama](https://ollama.com). Your code and errors never leave your computer.
 - **No room for a local model? Use the cloud.** Bring a free [Gemini](https://aistudio.google.com/apikey) API key instead. Opt-in only.
 - **Free.** Both AI options are free. No accounts with error-solution-ai-buddy, no usage limits from us.
-- **Works offline, and without AI.** If no AI is available, error-solution-ai-buddy falls back to built-in explanations for common errors.
+- **Works offline, and without AI.** Common errors have a built-in explanation, which is always shown first. An AI answer is added below it, and is marked as one that can be wrong.
 - **Drop-in.** Your program runs exactly as before: same output, same input, same exit code.
 
 ## Quick start
@@ -234,7 +234,7 @@ Restart your terminal. If it still fails, check that npm's global bin folder is 
 git clone https://github.com/sithija-jayasinghe/error-solution-ai-buddy.git
 cd error-solution-ai-buddy/error-solution-ai-buddy
 npm install
-npm test          # 214 tests, Node's built-in test runner
+npm test          # 232 tests, Node's built-in test runner
 npm link          # use your local copy as the global command
 ```
 

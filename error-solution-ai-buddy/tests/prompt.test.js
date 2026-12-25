@@ -38,6 +38,11 @@ describe('parseResponse() headings', () => {
 });
 
 describe('parseResponse() examples', () => {
+  it('removes line numbers copied from the prompt', () => {
+    assert.strictEqual(parseResponse('WHAT: x\nEXAMPLE:\n```\n  9 | if (a) {\n> 10 |   b();\n  11 | \n  12 | }\n```').example, 'if (a) {\n  b();\n\n}');
+    assert.strictEqual(parseResponse('WHAT: x\nEXAMPLE: a = 1 | b').example, 'a = 1 | b');
+  });
+
   it('leaves out remarks after the code', () => {
     assert.strictEqual(parseResponse('WHAT: x\nEXAMPLE:\n```js\na();\nb();\n```\nIn this example, a runs first.').example, 'a();\nb();');
   });
