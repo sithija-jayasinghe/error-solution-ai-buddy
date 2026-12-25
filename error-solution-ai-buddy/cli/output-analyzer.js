@@ -19,7 +19,7 @@ const MAX_BUFFER = 256 * 1024;
 // '  File "app.py", line 3, in main'
 const STACK_FRAME = /^\s+at\s+.+:(?:line )?\d+(?::\d+)?\)?\s*$|^\s+File ".+", line \d+/m;
 
-const ERROR_LINE = /\b\w*(?:Error|Exception)\b|\berror\b|\bfailed\b|\bfatal\b|\bcannot\b|\bunable to\b|^Traceback/i;
+const ERROR_LINE = /\b\w*(?:Error|Exception)\b|\berror\b|\bfailed\b|\bfatal\b|\bcannot\b|\bunable to\b|\bcommand not found\b|^Traceback/i;
 
 const GOOD_SUMMARY = /\b(?:0|no|without)\s+(?:errors?|failed|failures?|exceptions?)\b|\b(?:errors?|failed|failures?)\s*[:=]\s*0\b/i;
 

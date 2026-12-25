@@ -9,6 +9,7 @@
  */
 
 import { python } from './languages/python.js';
+import { shell } from './languages/shell.js';
 import { typescript } from './languages/typescript.js';
 
 /**
@@ -17,7 +18,7 @@ import { typescript } from './languages/typescript.js';
  * Checked before the patterns below, because their formats are unmistakable
  * while names like "TypeError" exist in several languages.
  */
-const LANGUAGES = { python, typescript };
+const LANGUAGES = { python, typescript, shell };
 
 /**
  * Error patterns for each language
@@ -315,6 +316,7 @@ export class ErrorListener {
       /failed/i,
       /cannot/i,
       /unable to/i,
+      /not found|not recognized/i,
       /fatal/i,
       /ENOENT|EACCES|ECONNREFUSED/,
       /at\s+[\w.]+\(.*:\d+/,  // Stack trace pattern

@@ -55,6 +55,7 @@ export function buildPrompt(errorText, language) {
     csharp: 'C#/.NET',
     python: 'Python',
     typescript: 'TypeScript',
+    shell: 'terminal',
     unknown: 'programming'
   }[language] || language;
 

@@ -191,6 +191,7 @@ export class Formatter {
       csharp: 'C#/.NET',
       python: 'Python',
       typescript: 'TypeScript',
+      shell: 'Terminal',
       unknown: 'Unknown',
     };
     return names[lang] || lang;
