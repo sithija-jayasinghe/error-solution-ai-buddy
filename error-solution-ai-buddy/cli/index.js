@@ -19,6 +19,7 @@ import { ErrorListener } from './error-listener.js';
 import { Formatter } from './formatter.js';
 import { OutputAnalyzer, errorSignature } from './output-analyzer.js';
 import { formatEntry, formatList, formatSeenBefore, formatStats, savedExplanation } from './history-view.js';
+import { initInstructions, initScript, isValidName, SHELLS } from './shell-init.js';
 import { spawnCommand, toExitCode } from './run-child.js';
 import { AIService } from '../backend/src/ai/ollama-service.js';
 import { GeminiService, GEMINI_DEFAULT_MODEL, GEMINI_KEY_URL } from '../backend/src/ai/gemini-service.js';
@@ -26,6 +27,7 @@ import { HistoryService } from '../backend/src/services/history-service.js';
 import { sanitizeError } from '../backend/src/services/sanitize.js';
 import chalk from 'chalk';
 import { createRequire } from 'module';
+import { basename } from 'path';
 
 const { version } = createRequire(import.meta.url)('../package.json');
 
@@ -108,6 +110,30 @@ program
       console.log(`  Ollama URL:    ${chalk.gray(CONFIG.ollamaUrl)}`);
     }
     console.log('');
+  });
+
+// Shell setup command
+program
+  .command('init')
+  .description('Set up the "why" command, which explains your last failed command')
+  .argument('[shell]', `Print the setup code for: ${SHELLS.join(', ')}`)
+  .option('--name <name>', 'Use another name instead of "why"', 'why')
+  .action((shell, options) => {
+    if (!shell) {
+      const current = basename(process.env.SHELL ?? '');
+      console.log(initInstructions(SHELLS.includes(current) ? current : 'bash', program.name()));
+      return;
+    }
+    // Errors go to stderr: stdout is run by the user's shell
+    if (!SHELLS.includes(shell)) {
+      console.error(chalk.red(`❌ "${shell}" is not supported. Use one of: ${SHELLS.join(', ')}`));
+      process.exitCode = 1;
+    } else if (!isValidName(options.name)) {
+      console.error(chalk.red('❌ --name can only contain letters, numbers, "-" and "_".'));
+      process.exitCode = 1;
+    } else {
+      console.log(initScript(shell, options.name));
+    }
   });
 
 // History command
