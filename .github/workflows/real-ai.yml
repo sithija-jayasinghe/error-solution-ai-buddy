@@ -1,0 +1,62 @@
+# Tries the tool with real local AI models, and runs the tests on Windows.
+# Runs only for the test branch.
+name: Real AI and Windows
+
+on:
+  push:
+    branches: ['test/real-ai']
+
+permissions:
+  contents: read
+
+defaults:
+  run:
+    working-directory: error-solution-ai-buddy
+
+jobs:
+  windows:
+    runs-on: windows-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - run: npm ci
+      - run: npm test
+      - name: Explain a real error
+        if: ${{ !cancelled() }}
+        shell: pwsh
+        run: |
+          node cli/index.js --offline node tests/real-ai/cases/profile.js
+          node cli/index.js --offline npm run missing-script
+          node cli/index.js --offline python tests/real-ai/cases/age.py
+          node cli/index.js history
+          exit 0
+
+  ai:
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    strategy:
+      fail-fast: false
+      matrix:
+        model: ['qwen2.5:0.5b', 'qwen2.5-coder:0.5b', 'qwen2.5-coder:1.5b', 'qwen2.5-coder:3b']
+    env:
+      MODEL: ${{ matrix.model }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - run: npm ci
+      - run: npm install -g typescript@5
+      - name: Install Ollama and the model
+        run: |
+          curl -fsSL https://ollama.com/install.sh | sh
+          for i in $(seq 30); do curl -fs localhost:11434/api/tags && break; sleep 1; done
+          ollama pull "$MODEL" 2>/dev/null
+          ollama list
+      - name: Use the command as a user would
+        run: node cli/index.js --model "$MODEL" node tests/real-ai/cases/profile.js || true
+      - name: Compare answers with and without the code
+        run: node tests/real-ai/run.js "$MODEL"
