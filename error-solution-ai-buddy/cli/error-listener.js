@@ -97,11 +97,17 @@ if (data && data.users) {
       'is not a function': {
         what: 'You tried to call something as a function, but it\'s not a function.',
         why: 'The variable might be undefined, or you imported/accessed the wrong thing.',
-        fix: 'Check that you\'re calling the right function and it\'s properly imported.',
-        example: `// Check if it's a function first:
-if (typeof myFunc === 'function') {
-  myFunc();
-}`
+        fix: 'Check the name and the import. If the value comes from an async function, add "await" before the call.',
+        example: `// An async function returns a Promise, which has no .map():
+const users = await loadUsers();
+users.map(user => user.name);`
+      },
+      'Assignment to constant variable': {
+        what: 'You tried to give a new value to a variable declared with const.',
+        why: 'A const variable can only be set once, on the line that declares it.',
+        fix: 'Declare the variable with let if its value needs to change.',
+        example: `let count = 0;   // instead of: const count = 0;
+count = count + 1;`
       }
     },
     'ReferenceError': {
@@ -118,6 +124,13 @@ console.log(myVar);`
       }
     },
     'SyntaxError': {
+      'JSON': {
+        what: 'JSON.parse() or response.json() was given text that is not valid JSON.',
+        why: 'The value is often undefined, empty, cut off, or an HTML error page instead of JSON.',
+        fix: 'Print the value just before parsing it, then fix the place it comes from.',
+        example: `console.log(text);   // is it really JSON?
+const data = JSON.parse(text);`
+      },
       'default': {
         what: 'Your code has a syntax mistake that JavaScript cannot understand.',
         why: 'Missing brackets, quotes, semicolons, or other syntax issues.',
