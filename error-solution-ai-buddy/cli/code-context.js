@@ -1,0 +1,61 @@
+/**
+ * Code Context - The lines of code around an error
+ *
+ * WHY so many limits:
+ * The file name comes from the error text, and that can be a log from
+ * anywhere. Only source files inside the current folder are read, never
+ * hidden files or installed packages, and only a few lines of them.
+ */
+
+import { readFileSync, realpathSync, statSync } from 'fs';
+import { extname, isAbsolute, relative, resolve, sep } from 'path';
+import { redactSecrets } from '../backend/src/services/sanitize.js';
+
+const SOURCE_FILES = new Set(['.js', '.mjs', '.cjs', '.jsx', '.ts', '.mts', '.cts', '.tsx', '.py', '.java', '.cs']);
+const LINES_AROUND = 5;
+const MAX_LINE_LENGTH = 200;
+const MAX_FILE_SIZE = 1024 * 1024;
+
+/** The path relative to the folder, or null if the file is not ours to read */
+function allowedPath(file, folder) {
+  // Real paths, so a link cannot lead outside the folder
+  const path = relative(realpathSync(folder), realpathSync(resolve(folder, file)));
+  if (!path || isAbsolute(path)) return null;
+  // This also covers "..", which means outside the folder
+  const isPrivate = path.split(sep).some(part => part.startsWith('.') || part === 'node_modules');
+  return !isPrivate && SOURCE_FILES.has(extname(path).toLowerCase()) ? path : null;
+}
+
+/**
+ * Read the code around an error, with the failing line marked
+ * @returns {{file: string, line: number, count: number, text: string} | null}
+ */
+export function readCodeContext({ file, line }, folder = process.cwd()) {
+  const number = Number(line);
+  if (!file || !Number.isInteger(number) || number < 1) return null;
+
+  try {
+    const path = allowedPath(file, folder);
+    if (!path) return null;
+    const fullPath = resolve(realpathSync(folder), path);
+    const stats = statSync(fullPath);
+    if (!stats.isFile() || stats.size > MAX_FILE_SIZE) return null;
+
+    const content = readFileSync(fullPath, 'utf-8');
+    // A key block can start above the lines we take, where it would not be recognized
+    if (content.includes('PRIVATE KEY-----')) return null;
+    const lines = content.split(/\r?\n/);
+    if (number > lines.length) return null;
+
+    const start = Math.max(0, number - 1 - LINES_AROUND);
+    const selected = lines.slice(start, number + LINES_AROUND);
+    const text = selected.map((code, index) => {
+      const current = start + index + 1;
+      const safe = redactSecrets(code).replace(/([\\/](?:Users|home)[\\/]+)[^\\/\s'"`]+/g, '$1[user]');
+      return `${current === number ? '>' : ' '} ${current} | ${safe.slice(0, MAX_LINE_LENGTH)}`;
+    }).join('\n');
+    return { file: path.split(sep).join('/'), line: number, count: selected.length, text };
+  } catch {
+    return null; // Moved, deleted or unreadable: explain the error without it
+  }
+}
