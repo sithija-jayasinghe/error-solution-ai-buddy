@@ -93,6 +93,9 @@ export function parseResponse(response) {
     raw: response
   };
 
+  // Small models often write headings as Markdown: "**WHAT**:" or "### FIX:"
+  response = response.replace(/^[ \t]*(?:#+[ \t]*)?\**(WHAT|WHY|FIX|EXAMPLE)\**[ \t]*:\**/gim, '$1:');
+
   // Try to extract structured parts
   const whatMatch = response.match(/WHAT:\s*(.+?)(?=WHY:|FIX:|EXAMPLE:|$)/is);
   const whyMatch = response.match(/WHY:\s*(.+?)(?=WHAT:|FIX:|EXAMPLE:|$)/is);
@@ -124,7 +127,9 @@ export function parseResponse(response) {
   // Models often wrap the example in Markdown fences (```javascript ... ```).
   // Terminals don't render Markdown, so print the code without them.
   if (result.example) {
-    result.example = stripCodeFences(result.example);
+    // Leave out remarks after the code: "``` In this example, ..."
+    const block = result.example.match(/^```[^\n]*\n[\s\S]*?\n[ \t]*```/);
+    result.example = stripCodeFences(block ? block[0] : result.example);
   }
 
   return result;
