@@ -21,7 +21,27 @@ describe('stripCodeFences()', () => {
   });
 });
 
+describe('parseResponse() headings', () => {
+  for (const [name, heading] of [
+    ['bold', word => `**${word}:** `],
+    ['bold with the colon outside', word => `**${word}**: `],
+    ['on their own line', word => `**${word}:**\n`],
+    ['Markdown headings', word => `### ${word}:\n`],
+    ['mixed case', word => `${word[0]}${word.slice(1).toLowerCase()}: `],
+  ]) {
+    it(`reads ${name}`, () => {
+      const text = ['WHAT', 'WHY', 'FIX', 'EXAMPLE'].map(word => `${heading(word)}the ${word} part`).join('\n\n');
+      const { what, why, fix, example } = parseResponse(text);
+      assert.deepStrictEqual([what, why, fix, example], ['the WHAT part', 'the WHY part', 'the FIX part', 'the EXAMPLE part']);
+    });
+  }
+});
+
 describe('parseResponse() examples', () => {
+  it('leaves out remarks after the code', () => {
+    assert.strictEqual(parseResponse('WHAT: x\nEXAMPLE:\n```js\na();\nb();\n```\nIn this example, a runs first.').example, 'a();\nb();');
+  });
+
   it('strips Markdown fences from the EXAMPLE section', () => {
     const parsed = parseResponse('WHAT: A TypeError.\nWHY: data is undefined.\nFIX: Check it.\nEXAMPLE:\n```javascript\nconsole.log(data?.map(x => x));\n```');
     assert.strictEqual(parsed.example, 'console.log(data?.map(x => x));');

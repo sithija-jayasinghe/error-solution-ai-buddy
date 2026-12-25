@@ -185,3 +185,15 @@ describe('Error Pattern Coverage', () => {
     }
   });
 });
+
+describe('JavaScript explanations', () => {
+  const explain = text => new ErrorListener().analyzeError(`${text}\n    at main (/app/a.js:3:5)\n`).localExplanation;
+
+  it('picks the explanation that fits the message', () => {
+    assert.match(explain('TypeError: Assignment to constant variable.').fix, /let/);
+    assert.match(explain('TypeError: orders.map is not a function').fix, /await/);
+    assert.match(explain('SyntaxError: "undefined" is not valid JSON').what, /JSON/);
+    assert.match(explain('SyntaxError: Unexpected end of JSON input').what, /JSON/);
+    assert.match(explain("SyntaxError: Unexpected token '}'").what, /syntax/);
+  });
+});

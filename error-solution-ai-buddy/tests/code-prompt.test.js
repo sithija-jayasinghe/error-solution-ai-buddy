@@ -16,6 +16,12 @@ describe('code in the prompt', () => {
     assert.doesNotMatch(buildPrompt('TypeError: boom', 'javascript'), /The code in|null/);
   });
 
+  it('comes with what is known about the error, only when given', () => {
+    const known = { what: 'A thing is missing.', why: 'It was never set.', fix: 'Set it.' };
+    assert.match(buildPrompt('boom', 'javascript', code, known), /A thing is missing\. It was never set\. Set it\./);
+    assert.doesNotMatch(buildPrompt('boom', 'javascript', code), /generally|undefined|null\n/);
+  });
+
   it('is sent by both providers', async () => {
     const bodies = [];
     globalThis.fetch = async (url, { body }) => {
@@ -23,10 +29,10 @@ describe('code in the prompt', () => {
       const answer = 'WHAT: a\nWHY: b\nFIX: c';
       return new Response(JSON.stringify({ response: answer, candidates: [{ content: { parts: [{ text: answer }] } }] }));
     };
-    await new AIService().explainError('boom', 'javascript', code);
-    await new GeminiService({ apiKey: 'k' }).explainError('boom', 'javascript', code);
+    await new AIService().explainError('boom', 'javascript', code, { what: 'Known.', why: 'b', fix: 'c' });
+    await new GeminiService({ apiKey: 'k' }).explainError('boom', 'javascript', code, { what: 'Known.', why: 'b', fix: 'c' });
     assert.strictEqual(bodies.length, 2);
-    for (const body of bodies) assert.ok(body.includes('user.name;'));
+    for (const body of bodies) assert.ok(body.includes('user.name;') && body.includes('Known.'));
   });
 });
 

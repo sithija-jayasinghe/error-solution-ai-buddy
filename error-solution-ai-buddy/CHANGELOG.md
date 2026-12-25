@@ -5,6 +5,16 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and
 
 ## [Unreleased]
 
+### Changed
+- The built-in explanation is now always shown first, with the AI answer below it, so a wrong AI answer can't hide a correct explanation.
+- The default local model is now `qwen2.5-coder:0.5b`. It is as small as the old one but gave better answers in our tests. If you only have the old model, it is still used. To switch: `ollama pull qwen2.5-coder:0.5b`.
+
+### Fixed
+- AI answers with Markdown headings, such as `**WHAT**:`, are now shown in the right sections.
+- Having only another size of the chosen model, such as `qwen2.5-coder:3b`, no longer makes the AI fail. That size is used instead.
+
+## [1.4.1] - 2026-12-25
+
 ### Fixed
 - Local AI now also sees your code when a folder name contains a space, brackets or another special character. On Windows, this was missing for every error in an ES module.
 
@@ -103,7 +113,8 @@ First release on npm.
 - Local error history in `~/.errbuddy/history.json`.
 - Options `--model`, `--offline` and `--no-ai`, and the `examples` and `config` commands.
 
-[Unreleased]: https://github.com/sithija-jayasinghe/error-solution-ai-buddy/compare/v1.4.0...HEAD
+[Unreleased]: https://github.com/sithija-jayasinghe/error-solution-ai-buddy/compare/v1.4.1...HEAD
+[1.4.1]: https://github.com/sithija-jayasinghe/error-solution-ai-buddy/compare/v1.4.0...v1.4.1
 [1.4.0]: https://github.com/sithija-jayasinghe/error-solution-ai-buddy/compare/v1.3.0...v1.4.0
 [1.3.0]: https://github.com/sithija-jayasinghe/error-solution-ai-buddy/compare/v1.2.2...v1.3.0
 [1.2.2]: https://github.com/sithija-jayasinghe/error-solution-ai-buddy/compare/v1.2.1...v1.2.2

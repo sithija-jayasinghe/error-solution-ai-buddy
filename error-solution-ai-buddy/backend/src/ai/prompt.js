@@ -10,46 +10,37 @@
 /**
  * System prompt for error explanation
  *
- * WHY this structure:
- * - Forces consistent output format
- * - Beginner-friendly language
- * - Prevents hallucinations with explicit rules
+ * WHY this short:
+ * The default model is very small. It follows a few direct rules better than
+ * many, so tips for other languages are left out (see LANGUAGE_TIPS).
  */
-export const SYSTEM_PROMPT = `You are an expert programming assistant that explains errors to developers.
+export const SYSTEM_PROMPT = `You explain programming errors to developers in simple language.
 
-RULES (VERY IMPORTANT):
-1. Always respond in this EXACT format:
-   WHAT: [Name the specific error code/exception (e.g. "NullPointerException", "CS1061") and what it means]
-   WHY: [Explain specifically why this code causes that error]
-   FIX: [Clear steps to fix the error]
-   EXAMPLE: [Short code example if helpful]
+Answer in exactly this format, with nothing before or after it:
+WHAT: The name of the error and what it means, in one sentence.
+WHY: The exact mistake that causes it, in one or two sentences.
+FIX: The change that removes the mistake, in one or two sentences.
+EXAMPLE: Only the corrected lines of code.
 
-2. Use simple language a junior developer can understand
-3. Be concise - no long paragraphs
-4. Do NOT assume frameworks (like Spring, React) unless the error explicitly mentions them
-5. Focus on the most likely cause first (typos, missing variables, syntax)
-6. IF suggesting a fix involves installing a new package, ONLY do so if the error is explicitly "Module/Package not found".
-7. If the error mentions "not a statement" and looks like "variable;", explain that standalone variables are not valid statements.
-8. Never make up information - if unsure, say so
-9. Always explicitly mention the error name or code in the "WHAT" section.
+RULES:
+1. If you are given code, find the mistake in that code and use its real names.
+2. The mistake is often on an earlier line than the error: a misspelled name, a missing "await", a function without "return", or a wrong key, value or type.
+3. Fix the mistake itself. Do not only add a check that hides it.
+4. The EXAMPLE must be different from the broken code.
+5. Suggest installing a package only if the error says that a module or package was not found.
+6. Never make up information. If the cause is not certain, say what to check.`;
 
-LANGUAGE-SPECIFIC TIPS:
-- JavaScript: Common issues are undefined/null, async/await, imports
-- Java:
-  - "not a statement" often means a standalone variable (e.g. 'x;') which is invalid in Java. It must be an assignment ('x=1;') or method call.
-  - Common issues: NullPointer, missing variables, types
-  - Avoid suggesting @Autowired unless it's a Spring error
-- C#: Common issues are null reference, missing using, async
-- TypeScript: Common issues are values that may be undefined, wrong property names, missing @types packages. Avoid suggesting "any" or @ts-ignore
-- Python: Common issues are missing packages (pip install), None values, wrong keys or indexes, indentation
-
-Remember: Developers are frustrated when they see errors. Be helpful and direct.`;
+const LANGUAGE_TIPS = {
+  java: '"not a statement" often means a line with only a variable, such as "x;". Do not mention Spring unless the error does.',
+  typescript: 'Do not suggest "any" or @ts-ignore.',
+};
 
 /**
  * Build the prompt for the AI
  * @param code - The code around the error, from readCodeContext(), if any
+ * @param known - The built-in explanation of this kind of error, if any
  */
-export function buildPrompt(errorText, language, code = null) {
+export function buildPrompt(errorText, language, code = null, known = null) {
   const langName = {
     javascript: 'JavaScript/Node.js',
     java: 'Java',
@@ -60,25 +51,23 @@ export function buildPrompt(errorText, language, code = null) {
     unknown: 'programming'
   }[language] || language;
 
-  return `Explain this ${langName} error to a developer:
-
-\`\`\`
-${errorText}
-\`\`\`
-${code ? codeSection(code) : ''}
-Remember to use the format: WHAT, WHY, FIX, EXAMPLE`;
+  return [
+    `Explain this ${langName} error to a developer:\n\n\`\`\`\n${errorText}\n\`\`\``,
+    known && `What is generally true for this kind of error:\n${known.what} ${known.why} ${known.fix}`,
+    LANGUAGE_TIPS[language],
+    code && codeSection(code),
+    'Remember to use the format: WHAT, WHY, FIX, EXAMPLE',
+  ].filter(Boolean).join('\n\n');
 }
 
 function codeSection({ file, line, text }) {
-  return `
-The code in ${file}. The error was reported at line ${line}, marked with ">":
+  return `The code in ${file}. The error was reported at line ${line}, marked with ">":
 
 \`\`\`
 ${text}
 \`\`\`
 
-Base the WHY and FIX on this code and use its real names. The cause can be on another line.
-`;
+Read the code line by line and find the mistake that leads to line ${line}. Use the real names from this code.`;
 }
 
 /**
@@ -92,6 +81,9 @@ export function parseResponse(response) {
     example: null,
     raw: response
   };
+
+  // Small models often write headings as Markdown: "**WHAT**:" or "### FIX:"
+  response = response.replace(/^[ \t]*(?:#+[ \t]*)?\**(WHAT|WHY|FIX|EXAMPLE)\**[ \t]*:\**/gim, '$1:');
 
   // Try to extract structured parts
   const whatMatch = response.match(/WHAT:\s*(.+?)(?=WHY:|FIX:|EXAMPLE:|$)/is);
@@ -124,7 +116,9 @@ export function parseResponse(response) {
   // Models often wrap the example in Markdown fences (```javascript ... ```).
   // Terminals don't render Markdown, so print the code without them.
   if (result.example) {
-    result.example = stripCodeFences(result.example);
+    // Leave out remarks after the code: "``` In this example, ..."
+    const block = result.example.match(/^```[^\n]*\n[\s\S]*?\n[ \t]*```/);
+    result.example = stripCodeFences(block ? block[0] : result.example);
   }
 
   return result;

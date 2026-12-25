@@ -9,11 +9,23 @@
  * 
  * SETUP:
  * 1. Install Ollama: https://ollama.ai
- * 2. Run: ollama pull qwen2.5:0.5b
+ * 2. Run: ollama pull qwen2.5-coder:0.5b
  * 3. Run: ollama serve
  */
 
 import { SYSTEM_PROMPT, buildPrompt, parseResponse } from './prompt.js';
+
+/**
+ * Pick an installed model: the wanted one, else another size of it, else any.
+ * Asking for a size that is not installed would fail.
+ */
+function chooseModel(wanted, installed) {
+  const [family, tag = 'latest'] = wanted.split(':');
+  return installed.find(name => name === `${family}:${tag}`)
+    ?? installed.find(name => name.split(':')[0] === family)
+    ?? installed[0]
+    ?? wanted;
+}
 
 export class AIService {
   constructor(baseUrl = 'http://localhost:11434', model = 'llama3.2') {
@@ -51,15 +63,7 @@ export class AIService {
 
       const data = await response.json();
       
-      // Check if the model we want is available
-      const models = data.models || [];
-      const modelBaseName = this.model.split(':')[0];
-      const hasModel = models.some(m => m.name.startsWith(modelBaseName));
-      
-      if (!hasModel && models.length > 0) {
-        // Use first available model as fallback
-        this.model = models[0].name;
-      }
+      this.model = chooseModel(this.model, (data.models || []).map(m => m.name));
 
       return true;
     } catch (error) {
@@ -70,8 +74,8 @@ export class AIService {
   /**
    * Get explanation for an error from Ollama
    */
-  async explainError(errorText, language = 'unknown', code = null) {
-    const prompt = this.buildPrompt(errorText, language, code);
+  async explainError(errorText, language = 'unknown', code = null, known = null) {
+    const prompt = this.buildPrompt(errorText, language, code, known);
     
     const controller = new AbortController();
     const timeoutId = setTimeout(() => controller.abort(), this.timeout);
@@ -107,7 +111,7 @@ export class AIService {
 
         // Check for memory error
         if (errorMsg.includes('memory')) {
-          throw new Error('Not enough RAM. Try: error-solution-ai-buddy --model qwen2.5:0.5b');
+          throw new Error('Not enough RAM. Try: error-solution-ai-buddy --model qwen2.5-coder:0.5b');
         }
         throw new Error(`Ollama returned ${response.status}: ${errorMsg}`);
       }
@@ -131,8 +135,8 @@ export class AIService {
   /**
    * Build the prompt for the AI (shared with every provider)
    */
-  buildPrompt(errorText, language, code) {
-    return buildPrompt(errorText, language, code);
+  buildPrompt(errorText, language, code, known) {
+    return buildPrompt(errorText, language, code, known);
   }
 
   /**
