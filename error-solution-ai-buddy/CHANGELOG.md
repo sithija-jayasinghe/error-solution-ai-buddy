@@ -5,6 +5,8 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and
 
 ## [Unreleased]
 
+## [1.4.1] - 2026-12-25
+
 ### Fixed
 - Local AI now also sees your code when a folder name contains a space, brackets or another special character. On Windows, this was missing for every error in an ES module.
 
@@ -103,7 +105,8 @@ First release on npm.
 - Local error history in `~/.errbuddy/history.json`.
 - Options `--model`, `--offline` and `--no-ai`, and the `examples` and `config` commands.
 
-[Unreleased]: https://github.com/sithija-jayasinghe/error-solution-ai-buddy/compare/v1.4.0...HEAD
+[Unreleased]: https://github.com/sithija-jayasinghe/error-solution-ai-buddy/compare/v1.4.1...HEAD
+[1.4.1]: https://github.com/sithija-jayasinghe/error-solution-ai-buddy/compare/v1.4.0...v1.4.1
 [1.4.0]: https://github.com/sithija-jayasinghe/error-solution-ai-buddy/compare/v1.3.0...v1.4.0
 [1.3.0]: https://github.com/sithija-jayasinghe/error-solution-ai-buddy/compare/v1.2.2...v1.3.0
 [1.2.2]: https://github.com/sithija-jayasinghe/error-solution-ai-buddy/compare/v1.2.1...v1.2.2
