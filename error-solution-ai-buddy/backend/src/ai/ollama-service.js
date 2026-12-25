@@ -74,8 +74,8 @@ export class AIService {
   /**
    * Get explanation for an error from Ollama
    */
-  async explainError(errorText, language = 'unknown', code = null) {
-    const prompt = this.buildPrompt(errorText, language, code);
+  async explainError(errorText, language = 'unknown', code = null, known = null) {
+    const prompt = this.buildPrompt(errorText, language, code, known);
     
     const controller = new AbortController();
     const timeoutId = setTimeout(() => controller.abort(), this.timeout);
@@ -135,8 +135,8 @@ export class AIService {
   /**
    * Build the prompt for the AI (shared with every provider)
    */
-  buildPrompt(errorText, language, code) {
-    return buildPrompt(errorText, language, code);
+  buildPrompt(errorText, language, code, known) {
+    return buildPrompt(errorText, language, code, known);
   }
 
   /**

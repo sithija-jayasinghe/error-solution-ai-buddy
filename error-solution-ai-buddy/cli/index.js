@@ -408,7 +408,7 @@ async function explainWithAI(errorText, analysis, aiService, formatter, options)
     // Sanitize the error before sending to AI
     const sanitizedError = sanitizeError(errorText, CONFIG.maxErrorLength);
     
-    const explanation = await aiService.explainError(sanitizedError, analysis.language, code);
+    const explanation = await aiService.explainError(sanitizedError, analysis.language, code, analysis.localExplanation);
     spinner.stop();
     
     formatter.printAIExplanation(explanation);
