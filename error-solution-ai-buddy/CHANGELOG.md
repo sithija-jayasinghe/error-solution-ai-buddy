@@ -5,6 +5,9 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and
 
 ## [Unreleased]
 
+### Fixed
+- Local AI now also sees your code when a folder name contains a space, brackets or another special character. On Windows, this was missing for every error in an ES module.
+
 ## [1.4.0] - 2026-12-25
 
 ### Added

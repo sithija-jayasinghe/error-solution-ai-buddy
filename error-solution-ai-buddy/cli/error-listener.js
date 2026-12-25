@@ -8,6 +8,7 @@
  * 4. Providing pattern-based explanations (fallback when AI unavailable)
  */
 
+import { fileURLToPath } from 'url';
 import { python } from './languages/python.js';
 import { shell } from './languages/shell.js';
 import { typescript } from './languages/typescript.js';
@@ -277,12 +278,25 @@ using Newtonsoft.Json;
  * "/app/main.js:3" above them.
  */
 function findJavaScriptLocation(errorText) {
-  const frames = [...errorText.matchAll(/^\s+at (?:.*\()?(?:async )?(?:file:\/\/)?([^()\n]+?):(\d+):(\d+)\)?\s*$/gm)]
-    .filter(([, file]) => !file.startsWith('node:'));
+  // "at main (/app/a.js:3:5)" or "at /app/a.js:3:5". Folder names can contain brackets too.
+  const frames = [...errorText.matchAll(/^\s+at (?:.*? \((?=.*\)\s*$)|async )?(.+?):(\d+):(\d+)\)?\s*$/gm)]
+    .filter(([, file]) => !file.startsWith('node:') && !file.startsWith('eval at '));
   const frame = frames.find(([, file]) => !file.includes('node_modules'));
-  const header = errorText.match(/^(?:file:\/\/)?((?:\/|[A-Za-z]:\\).+?):(\d+)$/m);
+  const header = errorText.match(/^((?:file:\/\/|\/|[A-Za-z]:\\).+?):(\d+)$/m);
   const [, file = null, line = null, column = null] = frame ?? header ?? frames[0] ?? [];
-  return { file, line, column };
+  return { file: file && toFilePath(file), line, column };
+}
+
+/**
+ * ES modules are reported as URLs: "file:///C:/my%20app/a.js" is C:\my app\a.js
+ */
+function toFilePath(file) {
+  if (!file.startsWith('file://')) return file;
+  try {
+    return fileURLToPath(file);
+  } catch {
+    return file.slice('file://'.length); // From another system, or not a valid URL
+  }
 }
 
 /**
