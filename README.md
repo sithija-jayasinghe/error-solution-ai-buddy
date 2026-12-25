@@ -234,7 +234,7 @@ Restart your terminal. If it still fails, check that npm's global bin folder is 
 git clone https://github.com/sithija-jayasinghe/error-solution-ai-buddy.git
 cd error-solution-ai-buddy/error-solution-ai-buddy
 npm install
-npm test          # 206 tests, Node's built-in test runner
+npm test          # 214 tests, Node's built-in test runner
 npm link          # use your local copy as the global command
 ```
 
