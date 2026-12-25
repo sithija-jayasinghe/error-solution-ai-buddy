@@ -58,6 +58,7 @@ program
   .option('--provider <name>', `AI provider: ollama (local, default) or gemini (cloud, needs GEMINI_API_KEY)`)
   .option('--model <model>', `Model to use (default: qwen2.5:0.5b for Ollama, ${GEMINI_DEFAULT_MODEL} for Gemini)`)
   .option('--offline', 'Force offline mode (pattern matching only)')
+  .option('--from-command <text>', 'With piped input: the failed command it came from')
   .action(async (command, args, options) => {
     if (command) {
       await runCommand(command, args, options);
@@ -208,13 +209,15 @@ async function explainInput(options) {
     output.add('stderr', decoder.write(data));
   }
 
-  const found = output.findErrorInInput();
+  // If the command is known to have failed, less certain errors count too
+  const command = options.fromCommand ?? null;
+  const found = command ? output.findError({ failed: true }) : output.findErrorInInput();
   if (!found) {
     console.error(chalk.gray('No error found in the input.'));
     return;
   }
   const explainError = await createExplainer(options);
-  await explainError(found, null);
+  await explainError(found, command);
 }
 
 /**

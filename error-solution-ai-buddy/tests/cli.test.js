@@ -132,6 +132,13 @@ describe('CLI', { concurrency: true }, () => {
       }
     });
 
+    it('saves the command the input came from', async () => {
+      const ownHome = mkdtempSync(join(home, 'from-command-'));
+      await start(['--from-command', 'make all'], ownHome, 'fatal: odd\n').done;
+      const { errors } = JSON.parse(readFileSync(join(ownHome, '.errbuddy', 'history.json'), 'utf-8'));
+      assert.deepStrictEqual(errors.map(e => e.command), ['make all']);
+    });
+
     it('still gives a command its own input', async () => {
       const result = await start([NODE, '-e', 'process.stdin.pipe(process.stdout)'], home, 'TypeError: x\n').done;
       assert.strictEqual(result.stdout, 'TypeError: x\n');
