@@ -1,6 +1,6 @@
 {
   "name": "error-solution-ai-buddy",
-  "version": "1.3.0",
+  "version": "1.4.0",
   "description": "AI-powered error explanation tool for developers - works directly in your terminal",
   "type": "module",
   "main": "cli/index.js",

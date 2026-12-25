@@ -5,6 +5,8 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and
 
 ## [Unreleased]
 
+## [1.4.0] - 2026-12-25
+
 ### Added
 - Local AI now sees the few lines of code around the error, so it can explain your actual code. Only source files in the current folder are read, and secrets are removed. Turn it off with `--no-code`. Gemini never gets code unless you add `--code`.
 - Type `why` after a command fails to have it explained, without a prefix. Set it up for zsh or bash with `errbuddy init`. It asks before running the command again.
@@ -98,7 +100,8 @@ First release on npm.
 - Local error history in `~/.errbuddy/history.json`.
 - Options `--model`, `--offline` and `--no-ai`, and the `examples` and `config` commands.
 
-[Unreleased]: https://github.com/sithija-jayasinghe/error-solution-ai-buddy/compare/v1.3.0...HEAD
+[Unreleased]: https://github.com/sithija-jayasinghe/error-solution-ai-buddy/compare/v1.4.0...HEAD
+[1.4.0]: https://github.com/sithija-jayasinghe/error-solution-ai-buddy/compare/v1.3.0...v1.4.0
 [1.3.0]: https://github.com/sithija-jayasinghe/error-solution-ai-buddy/compare/v1.2.2...v1.3.0
 [1.2.2]: https://github.com/sithija-jayasinghe/error-solution-ai-buddy/compare/v1.2.1...v1.2.2
 [1.2.1]: https://github.com/sithija-jayasinghe/error-solution-ai-buddy/compare/v1.2.0...v1.2.1
