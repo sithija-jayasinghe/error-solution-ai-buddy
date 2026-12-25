@@ -56,7 +56,7 @@ Pick whichever suits your machine:
 1. Install Ollama from [ollama.com/download](https://ollama.com/download)
 2. Download the default model (about 400 MB, runs fine on low-RAM laptops):
    ```bash
-   ollama pull qwen2.5:0.5b
+   ollama pull qwen2.5-coder:0.5b
    ```
 3. Make sure Ollama is running: open the Ollama app, or run `ollama serve`
 
@@ -214,7 +214,7 @@ Commands: *Explain Selected Error*, *Explain Last Terminal Error*, *Toggle Auto-
 **"Ollama not detected"**
 1. Open the Ollama app, or run `ollama serve`
 2. Check it responds: `curl http://localhost:11434/api/tags`
-3. Make sure you have a model: `ollama pull qwen2.5:0.5b`
+3. Make sure you have a model: `ollama pull qwen2.5-coder:0.5b`
 
 **"GEMINI_API_KEY is not set"**
 Create a key at [aistudio.google.com/apikey](https://aistudio.google.com/apikey) and run `export GEMINI_API_KEY="your-key"` in the same terminal. Check with `error-solution-ai-buddy config`.
@@ -223,7 +223,7 @@ Create a key at [aistudio.google.com/apikey](https://aistudio.google.com/apikey)
 Double-check the key (no extra spaces or quotes). Rate limits on the free tier reset after a minute.
 
 **The AI explanation timed out**
-Your machine may be busy or the model too large. Use the default `qwen2.5:0.5b`, or run with `--offline`.
+Your machine may be busy or the model too large. Use the default `qwen2.5-coder:0.5b`, or run with `--offline`.
 
 **`error-solution-ai-buddy: command not found`**
 Restart your terminal. If it still fails, check that npm's global bin folder is on your `PATH` (`npm prefix -g` shows where it is).
