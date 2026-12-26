@@ -192,6 +192,7 @@ sanitized = text.replace(/api[_-]?key\s*[:=]\s*\S+/gi, '[REDACTED]');
 3. **Redact common secret patterns**
 4. **Never send code to a cloud AI unless the user adds `--code`.** Since 1.4.0 a local AI sees up to 11 lines around the error, from source files in the current folder only. The file name comes from the error text, which can be a log from anywhere, so nothing outside the folder is read.
 5. **Truncate long errors**
+6. **Code saved to remember a fix stays on this computer.** Whole files are only kept until the command works again, 7 days at most; after that only the changed lines. It is on by default, because it has nothing to show unless it was on when the error happened. `ERRBUDDY_SAVE_FIXES=off` turns it off.
 
 ## Decision 7: Phase 2 for VS Code
 
