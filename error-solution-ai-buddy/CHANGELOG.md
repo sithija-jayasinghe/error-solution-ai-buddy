@@ -7,7 +7,8 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and
 
 ### Changed
 - The built-in explanation is now always shown first, with the AI answer below it, so a wrong AI answer can't hide a correct explanation.
-- The default local model is now `qwen2.5-coder:0.5b`. It is as small as the old one but gave slightly better answers in our tests. If you only have the old model, it is still used. To switch: `ollama pull qwen2.5-coder:0.5b`.
+- The default local model is now `qwen2.5-coder:1.5b` (about 1 GB). It gave useful answers for about half of our test errors, while the old one gave almost none. If you only have another model, that one is still used. To switch: `ollama pull qwen2.5-coder:1.5b`.
+- Local AI now has 60 seconds to answer instead of 30, for slower computers.
 - AI answers are shorter and arrive faster, in about half the time with `qwen2.5-coder:1.5b` in our tests.
 - New or better built-in explanations for changing a `const`, invalid JSON, and a missing `await`.
 

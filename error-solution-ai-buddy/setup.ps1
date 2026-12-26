@@ -46,7 +46,7 @@ try {
     if (Test-Path $ollamaPath) {
         Write-Host "✅ Ollama found" -ForegroundColor Green
         Write-Host "   Downloading AI model (this takes a few minutes)..." -ForegroundColor Yellow
-        & $ollamaPath pull qwen2.5-coder:0.5b
+        & $ollamaPath pull qwen2.5-coder:1.5b
         Write-Host "✅ AI model ready" -ForegroundColor Green
     } else {
         Write-Host "⚠️  Ollama not found (optional)" -ForegroundColor Yellow
