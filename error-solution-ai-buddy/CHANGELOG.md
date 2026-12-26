@@ -5,6 +5,8 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and
 
 ## [Unreleased]
 
+## [1.6.0] - 2026-12-26
+
 ### Added
 - When an error comes back, you see what you changed the last time you fixed it. This works without AI, and also with `why`. To do this, the files named in an error are copied to `~/.errbuddy` until the command works again (7 days at most), and only the changed lines are kept. Secrets are removed, and nothing is sent anywhere. Turn it off with `ERRBUDDY_SAVE_FIXES=off`.
 
@@ -122,7 +124,8 @@ First release on npm.
 - Local error history in `~/.errbuddy/history.json`.
 - Options `--model`, `--offline` and `--no-ai`, and the `examples` and `config` commands.
 
-[Unreleased]: https://github.com/sithija-jayasinghe/error-solution-ai-buddy/compare/v1.5.0...HEAD
+[Unreleased]: https://github.com/sithija-jayasinghe/error-solution-ai-buddy/compare/v1.6.0...HEAD
+[1.6.0]: https://github.com/sithija-jayasinghe/error-solution-ai-buddy/compare/v1.5.0...v1.6.0
 [1.5.0]: https://github.com/sithija-jayasinghe/error-solution-ai-buddy/compare/v1.4.1...v1.5.0
 [1.4.1]: https://github.com/sithija-jayasinghe/error-solution-ai-buddy/compare/v1.4.0...v1.4.1
 [1.4.0]: https://github.com/sithija-jayasinghe/error-solution-ai-buddy/compare/v1.3.0...v1.4.0
