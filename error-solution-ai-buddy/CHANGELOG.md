@@ -5,9 +5,12 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and
 
 ## [Unreleased]
 
+## [1.5.0] - 2026-12-26
+
 ### Changed
 - The built-in explanation is now always shown first, with the AI answer below it, so a wrong AI answer can't hide a correct explanation.
-- The default local model is now `qwen2.5-coder:0.5b`. It is as small as the old one but gave slightly better answers in our tests. If you only have the old model, it is still used. To switch: `ollama pull qwen2.5-coder:0.5b`.
+- The default local model is now `qwen2.5-coder:1.5b` (about 1 GB). It gave useful answers for about half of our test errors, while the old one gave almost none. If you only have another model, that one is still used. To switch: `ollama pull qwen2.5-coder:1.5b`.
+- Local AI now has 60 seconds to answer instead of 30, for slower computers.
 - AI answers are shorter and arrive faster, in about half the time with `qwen2.5-coder:1.5b` in our tests.
 - New or better built-in explanations for changing a `const`, invalid JSON, and a missing `await`.
 
@@ -116,7 +119,8 @@ First release on npm.
 - Local error history in `~/.errbuddy/history.json`.
 - Options `--model`, `--offline` and `--no-ai`, and the `examples` and `config` commands.
 
-[Unreleased]: https://github.com/sithija-jayasinghe/error-solution-ai-buddy/compare/v1.4.1...HEAD
+[Unreleased]: https://github.com/sithija-jayasinghe/error-solution-ai-buddy/compare/v1.5.0...HEAD
+[1.5.0]: https://github.com/sithija-jayasinghe/error-solution-ai-buddy/compare/v1.4.1...v1.5.0
 [1.4.1]: https://github.com/sithija-jayasinghe/error-solution-ai-buddy/compare/v1.4.0...v1.4.1
 [1.4.0]: https://github.com/sithija-jayasinghe/error-solution-ai-buddy/compare/v1.3.0...v1.4.0
 [1.3.0]: https://github.com/sithija-jayasinghe/error-solution-ai-buddy/compare/v1.2.2...v1.3.0

@@ -45,7 +45,7 @@ echo "Checking Ollama (optional, for AI features)..."
 if command -v ollama &> /dev/null; then
     echo "✅ Ollama found"
     echo "   Downloading AI model (this takes a few minutes)..."
-    ollama pull qwen2.5-coder:0.5b
+    ollama pull qwen2.5-coder:1.5b
     echo "✅ AI model ready"
 else
     echo "⚠️  Ollama not found (optional)"

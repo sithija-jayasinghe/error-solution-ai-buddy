@@ -9,7 +9,7 @@
  * 
  * SETUP:
  * 1. Install Ollama: https://ollama.ai
- * 2. Run: ollama pull qwen2.5-coder:0.5b
+ * 2. Run: ollama pull qwen2.5-coder:1.5b
  * 3. Run: ollama serve
  */
 
@@ -31,7 +31,7 @@ export class AIService {
   constructor(baseUrl = 'http://localhost:11434', model = 'llama3.2') {
     this.baseUrl = baseUrl;
     this.model = model;
-    this.timeout = 30000; // 30 second timeout
+    this.timeout = 60000; // Slow computers need a while, mostly to load the model
     this.name = 'Ollama';
   }
 
@@ -111,7 +111,7 @@ export class AIService {
 
         // Check for memory error
         if (errorMsg.includes('memory')) {
-          throw new Error('Not enough RAM. Try: error-solution-ai-buddy --model qwen2.5-coder:0.5b');
+          throw new Error('Not enough RAM. Try a smaller model: ollama pull qwen2.5-coder:0.5b, then add --model qwen2.5-coder:0.5b');
         }
         throw new Error(`Ollama returned ${response.status}: ${errorMsg}`);
       }

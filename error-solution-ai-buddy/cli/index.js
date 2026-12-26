@@ -39,7 +39,7 @@ const PROVIDERS = ['ollama', 'gemini'];
 // Configuration
 const CONFIG = {
   aiEnabled: true,
-  ollamaModel: 'qwen2.5-coder:0.5b',  // Small model that works on low-RAM systems
+  ollamaModel: 'qwen2.5-coder:1.5b',  // Smallest model that gave useful answers in our tests
   ollamaUrl: 'http://localhost:11434',
   provider: process.env.ERRBUDDY_PROVIDER || 'ollama',  // 'ollama' (local) or 'gemini' (cloud)
   showSpinner: true,
@@ -59,7 +59,7 @@ program
   .argument('[args...]', 'Arguments to pass to the command')
   .option('--no-ai', 'Disable AI explanations (show errors only)')
   .option('--provider <name>', `AI provider: ollama (local, default) or gemini (cloud, needs GEMINI_API_KEY)`)
-  .option('--model <model>', `Model to use (default: qwen2.5-coder:0.5b for Ollama, ${GEMINI_DEFAULT_MODEL} for Gemini)`)
+  .option('--model <model>', `Model to use (default: qwen2.5-coder:1.5b for Ollama, ${GEMINI_DEFAULT_MODEL} for Gemini)`)
   .option('--offline', 'Force offline mode (pattern matching only)')
   .option('--code', 'Let a cloud AI see the lines of code around the error (a local AI always does)')
   .option('--no-code', 'Do not show any AI the code around the error')
