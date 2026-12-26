@@ -164,7 +164,7 @@ No AI is needed for this. It works when a command fails and the same command lat
 |---|---|
 | `GEMINI_API_KEY` | Your Gemini API key (only needed for `--provider gemini`) |
 | `ERRBUDDY_PROVIDER` | Default provider when `--provider` isn't given (`ollama` or `gemini`) |
-| `ERRBUDDY_SAVE_FIXES` | Set to `off` to stop saving what fixed an error |
+| `ERRBUDDY_SAVE_FIXES` | Set to `off` to stop saving and showing what fixed an error |
 
 > Put error-solution-ai-buddy's own options **before** your command: `error-solution-ai-buddy --model llama3.2 node app.js`. Anything after the command is passed straight through to it.
 
@@ -214,7 +214,7 @@ Want the design reasoning? See [architecture](https://github.com/sithija-jayasin
 - Before an error reaches the model, absolute file paths (`/Users/...`, `C:\Users\...`) are replaced with `[path]` and values that look like API keys, tokens or passwords are replaced with `[REDACTED]`.
 - No telemetry, no analytics, no account.
 - A local history of errors and explanations is kept in `~/.errbuddy/history.json`, with passwords, tokens and keys removed. Delete that file at any time to clear it.
-- To show what fixed an error, up to 3 of your source files named in it are copied to `~/.errbuddy/pending-fixes.json`. Once the command works again, only the changed lines are kept, in the history file, and the copies are deleted. Copies older than 7 days are deleted the next time you use the tool. The same rules apply as for a local AI: only source files inside the current folder, never hidden files or `node_modules`, and with secrets removed. None of this is ever sent to an AI. Turn it off with `export ERRBUDDY_SAVE_FIXES=off`.
+- To show what fixed an error, up to 3 of your source files named in it are copied to `~/.errbuddy/pending-fixes.json`. Once the command works again, only the changed lines are kept, in the history file, and the copies are deleted. Copies older than 7 days are deleted the next time you use the tool. The same rules apply as for a local AI: only source files inside the current folder, never hidden files or `node_modules`, and with secrets removed. None of this is ever sent to an AI. Turn it off with `export ERRBUDDY_SAVE_FIXES=off`. Fixes saved earlier are then hidden, but stay in the history file until you delete it.
 
 ## VS Code extension
 
@@ -247,7 +247,7 @@ Restart your terminal. If it still fails, check that npm's global bin folder is 
 git clone https://github.com/sithija-jayasinghe/error-solution-ai-buddy.git
 cd error-solution-ai-buddy/error-solution-ai-buddy
 npm install
-npm test          # 258 tests, Node's built-in test runner
+npm test          # 259 tests, Node's built-in test runner
 npm link          # use your local copy as the global command
 ```
 

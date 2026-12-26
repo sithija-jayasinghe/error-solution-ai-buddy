@@ -4,6 +4,7 @@
 
 import chalk from 'chalk';
 import { basename } from 'path';
+import { savesFixes } from './fix-memory.js';
 
 const UNITS = [['year', 365 * 86400], ['month', 30 * 86400], ['day', 86400], ['hour', 3600], ['minute', 60]];
 
@@ -67,7 +68,7 @@ export function formatEntry(entry, now = Date.now()) {
     ['Why', entry.explanationWhy],
     ['Fix', entry.explanationFix],
     ['Example', entry.explanationExample && `\n${entry.explanationExample}`],
-    ['Changed when it was fixed', entry.fix && `\n${formatFix(entry.fix)}`],
+    ['Changed when it was fixed', savesFixes() && entry.fix && `\n${formatFix(entry.fix)}`],
     ['Output', entry.errorFull && `\n${entry.errorFull.trimEnd()}`],
   ].filter(([, value]) => value);
   return [
@@ -80,10 +81,10 @@ export function formatEntry(entry, now = Date.now()) {
 export function formatSeenBefore(earlier, commandName, now = Date.now()) {
   const [last] = earlier;
   const times = earlier.length === 1 ? 'once' : `${earlier.length} times`;
-  const fixed = earlier.find(entry => entry.fix);
+  const fixed = savesFixes() && earlier.find(entry => entry.fix);
   return `🔁 You've seen this before: ${times}, last ${timeAgo(last.timestamp, now)}.\n`
     + (fixed ? `   What you changed when you fixed it:\n${chalk.reset(formatFix(fixed.fix))}\n` : '')
-    + `   Look back with: ${commandName} history --id ${(fixed ?? last).id}`;
+    + `   Look back with: ${commandName} history --id ${(fixed || last).id}`;
 }
 
 /** The newest explanation saved with these entries, if any */

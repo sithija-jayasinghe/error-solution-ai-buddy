@@ -5,6 +5,9 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and
 
 ## [Unreleased]
 
+### Fixed
+- `ERRBUDDY_SAVE_FIXES=off` now also hides fixes that were saved before it was turned off.
+
 ## [1.6.0] - 2026-12-26
 
 ### Added

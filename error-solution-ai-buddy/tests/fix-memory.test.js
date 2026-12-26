@@ -121,6 +121,17 @@ describe('showing what fixed an error', () => {
     assert.match(run(['history', '--id', '1']).stdout, /Changed when it was fixed: \n   main\.js/);
   });
 
+  it('is hidden when turned off, also for fixes saved earlier', () => {
+    failAndFix();
+    write('main.js', 'undefined.name;\n');
+    const off = { env: { ERRBUDDY_SAVE_FIXES: 'off' } };
+    const { stdout } = run(undefined, off);
+    assert.match(stdout, /You've seen this before/);
+    assert.doesNotMatch(stdout, /What you changed/);
+    assert.doesNotMatch(run(['history', '--id', '1'], off).stdout, /Changed when it was fixed/);
+    assert.match(run(['history', '--id', '1']).stdout, /Changed when it was fixed/);
+  });
+
   it('names the project when it was fixed in another one', () => {
     failAndFix();
     const cwd = join(root, 'other');
