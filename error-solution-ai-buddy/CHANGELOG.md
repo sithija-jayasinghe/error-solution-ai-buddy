@@ -5,6 +5,8 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and
 
 ## [Unreleased]
 
+## [1.5.0] - 2026-12-26
+
 ### Changed
 - The built-in explanation is now always shown first, with the AI answer below it, so a wrong AI answer can't hide a correct explanation.
 - The default local model is now `qwen2.5-coder:1.5b` (about 1 GB). It gave useful answers for about half of our test errors, while the old one gave almost none. If you only have another model, that one is still used. To switch: `ollama pull qwen2.5-coder:1.5b`.
@@ -117,7 +119,8 @@ First release on npm.
 - Local error history in `~/.errbuddy/history.json`.
 - Options `--model`, `--offline` and `--no-ai`, and the `examples` and `config` commands.
 
-[Unreleased]: https://github.com/sithija-jayasinghe/error-solution-ai-buddy/compare/v1.4.1...HEAD
+[Unreleased]: https://github.com/sithija-jayasinghe/error-solution-ai-buddy/compare/v1.5.0...HEAD
+[1.5.0]: https://github.com/sithija-jayasinghe/error-solution-ai-buddy/compare/v1.4.1...v1.5.0
 [1.4.1]: https://github.com/sithija-jayasinghe/error-solution-ai-buddy/compare/v1.4.0...v1.4.1
 [1.4.0]: https://github.com/sithija-jayasinghe/error-solution-ai-buddy/compare/v1.3.0...v1.4.0
 [1.3.0]: https://github.com/sithija-jayasinghe/error-solution-ai-buddy/compare/v1.2.2...v1.3.0
