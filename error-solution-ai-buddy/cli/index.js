@@ -141,6 +141,12 @@ program
     }
   });
 
+// Used by the "why" command: an explained command works again
+program
+  .command('mark-fixed', { hidden: true })
+  .argument('<command>')
+  .action(command => saveFixes(command));
+
 // History command
 program
   .command('history')
