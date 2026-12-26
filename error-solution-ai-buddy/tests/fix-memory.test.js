@@ -5,6 +5,7 @@ import { existsSync, mkdirSync, mkdtempSync, readFileSync, realpathSync, rmSync,
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { fileURLToPath } from 'node:url';
+import { formatFix } from '../cli/history-view.js';
 import { FixMemory, savesFixes } from '../cli/fix-memory.js';
 
 const CLI = fileURLToPath(new URL('../cli/index.js', import.meta.url));
@@ -100,6 +101,37 @@ describe('saving what fixed an error', () => {
     assert.ok(saved().every(e => !e.fix));
     assert.deepStrictEqual(['off', 'OFF', '0', 'false', 'no', '', undefined, 'on'].map(v => savesFixes({ ERRBUDDY_SAVE_FIXES: v })),
       [false, false, false, false, false, true, true, true]);
+  });
+});
+
+describe('showing what fixed an error', () => {
+  const failAndFix = () => {
+    write('main.js', 'function show(user) {\n  return user.name;\n}\nshow();\n');
+    run();
+    write('main.js', 'function show(user) {\n  return user?.name;\n}\nshow();\n');
+    run();
+  };
+
+  it('appears when the error comes back', () => {
+    failAndFix();
+    write('main.js', '\n\nfunction other(user) { return user.name; }\nother();\n');
+    const { stdout } = run();
+    assert.match(stdout, /What you changed when you fixed it:\n   main\.js\n     - return user\.name;\n     \+ return user\?\.name;\n/);
+    assert.match(stdout, /history --id 1/);
+    assert.match(run(['history', '--id', '1']).stdout, /Changed when it was fixed: \n   main\.js/);
+  });
+
+  it('names the project when it was fixed in another one', () => {
+    failAndFix();
+    const cwd = join(root, 'other');
+    mkdirSync(cwd);
+    writeFileSync(join(cwd, 'main.js'), 'undefined.name;\n');
+    assert.match(run(undefined, { cwd }).stdout, /   my app\/main\.js\n/);
+  });
+
+  it('leaves out control characters', () => {
+    const text = formatFix({ folder: '/a', files: [{ path: 'a.js', changes: ['+  a\x1b[2Jb'] }] }, '/a');
+    assert.ok(text.includes('+ a[2Jb'));
   });
 });
 
