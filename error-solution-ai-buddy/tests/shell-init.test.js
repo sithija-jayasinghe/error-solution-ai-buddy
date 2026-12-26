@@ -64,6 +64,21 @@ for (const shell of SHELLS) {
       assert.match(run(`${finish[shell]('make', 2)}\n${finish[shell]('make', 0)}\n${show}`), /\[\]/);
     });
 
+    it('saves what fixed an explained command, once it works', () => {
+      writeFileSync(join(home, 'app.js'), 'null.name;\n');
+      const command = `'node "app.js"'`;
+      const output = run([
+        finish[shell](command, 1), 'why',
+        `echo '"fixed";' > app.js`,
+        finish[shell](command, 0), 'echo "[$__errbuddy_explained]"',
+        // Saved in the background, so wait for it
+        'for i in $(seq 50); do grep -q \'"fix"\' .errbuddy/history.json && break; sleep 0.1; done',
+      ].join('\n'), 'y\n');
+      assert.match(output, /\[\]/);
+      const { errors } = JSON.parse(readFileSync(join(home, '.errbuddy', 'history.json'), 'utf-8'));
+      assert.deepStrictEqual(errors.at(-1).fix?.files, [{ path: 'app.js', changes: ['-null.name;', '+"fixed";'] }], output);
+    });
+
     it('keeps the exit code for the rest of the prompt', () => {
       assert.match(run(`${finish[shell]('make', 3)}; echo "code $?"`), /code 3/);
     });

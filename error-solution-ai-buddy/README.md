@@ -128,7 +128,17 @@ error-solution-ai-buddy history --id 12      # one error with its explanation
 error-solution-ai-buddy history --stats      # your most common errors
 ```
 
-When an error comes back, you're told how often you've seen it before.
+When an error comes back, you're told how often you've seen it before, and what you changed when you fixed it:
+
+```text
+🔁 You've seen this before: once, last 3 days ago.
+   What you changed when you fixed it:
+   src/orders.js
+     - const orders = loadOrders();
+     + const orders = await loadOrders();
+```
+
+No AI is needed for this. It works when a command fails and the same command later works again in the same folder, run with `error-solution-ai-buddy` or explained with `why`. It shows what you changed, so an unrelated edit can appear too. Nothing is shown after a large change, or when the fix was outside the files named in the error, such as an `npm install`. See [Privacy](#privacy) for what is saved and how to turn it off.
 
 ### Options
 
@@ -154,6 +164,7 @@ When an error comes back, you're told how often you've seen it before.
 |---|---|
 | `GEMINI_API_KEY` | Your Gemini API key (only needed for `--provider gemini`) |
 | `ERRBUDDY_PROVIDER` | Default provider when `--provider` isn't given (`ollama` or `gemini`) |
+| `ERRBUDDY_SAVE_FIXES` | Set to `off` to stop saving what fixed an error |
 
 > Put error-solution-ai-buddy's own options **before** your command: `error-solution-ai-buddy --model llama3.2 node app.js`. Anything after the command is passed straight through to it.
 
@@ -203,6 +214,7 @@ Want the design reasoning? See [architecture](https://github.com/sithija-jayasin
 - Before an error reaches the model, absolute file paths (`/Users/...`, `C:\Users\...`) are replaced with `[path]` and values that look like API keys, tokens or passwords are replaced with `[REDACTED]`.
 - No telemetry, no analytics, no account.
 - A local history of errors and explanations is kept in `~/.errbuddy/history.json`, with passwords, tokens and keys removed. Delete that file at any time to clear it.
+- To show what fixed an error, up to 3 of your source files named in it are copied to `~/.errbuddy/pending-fixes.json`. Once the command works again, only the changed lines are kept, in the history file, and the copies are deleted. Copies older than 7 days are deleted the next time you use the tool. The same rules apply as for a local AI: only source files inside the current folder, never hidden files or `node_modules`, and with secrets removed. None of this is ever sent to an AI. Turn it off with `export ERRBUDDY_SAVE_FIXES=off`.
 
 ## VS Code extension
 
@@ -235,7 +247,7 @@ Restart your terminal. If it still fails, check that npm's global bin folder is 
 git clone https://github.com/sithija-jayasinghe/error-solution-ai-buddy.git
 cd error-solution-ai-buddy/error-solution-ai-buddy
 npm install
-npm test          # 232 tests, Node's built-in test runner
+npm test          # 258 tests, Node's built-in test runner
 npm link          # use your local copy as the global command
 ```
 
@@ -249,6 +261,8 @@ error-solution-ai-buddy/
 │   ├── languages/          # Python, TypeScript and shell: detection and explanations
 │   ├── history-view.js     # output of the history command
 │   ├── code-context.js     # reads the code around an error
+│   ├── fix-memory.js       # remembers what fixed an error
+│   ├── fix-diff.js         # finds the changed lines
 │   ├── shell-init.js       # the "why" command for zsh and bash
 │   └── formatter.js        # terminal output
 ├── backend/src/
@@ -281,6 +295,7 @@ Pushing the tag runs the tests and creates the GitHub Release automatically, usi
 - [ ] More cloud providers (OpenAI, Claude)
 - [x] `why` command that explains the last failure
 - [x] Explanations that use the failing lines of your code
+- [x] Shows what fixed an error the last time
 - [ ] `why` for fish and PowerShell
 - [x] `error-solution-ai-buddy history` command to search past errors
 - [ ] Publish the VS Code extension to the Marketplace

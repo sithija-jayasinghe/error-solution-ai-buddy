@@ -3,6 +3,7 @@
  */
 
 import chalk from 'chalk';
+import { basename } from 'path';
 
 const UNITS = [['year', 365 * 86400], ['month', 30 * 86400], ['day', 86400], ['hour', 3600], ['minute', 60]];
 
@@ -33,6 +34,21 @@ function location(entry) {
   return entry.lineNumber ? `${entry.filePath}:${entry.lineNumber}` : entry.filePath;
 }
 
+/** The changed lines that fixed an error, file by file */
+export function formatFix({ folder, files }, currentFolder = process.cwd()) {
+  // The same error can come from another project
+  const prefix = folder === currentFolder ? '' : `${basename(folder)}/`;
+  return files.map(({ path, changes }) => {
+    const indent = Math.min(...changes.map(line => line.slice(1).search(/\S|$/)));
+    const lines = changes.map(line => {
+      // Code can contain control characters, which a terminal would obey
+      const text = `${line[0]} ${line.slice(1 + indent)}`.replace(/[\x00-\x08\x0b-\x1f\x7f-\x9f]/g, '');
+      return `     ${line[0] === '+' ? chalk.green(text) : chalk.red(text)}`;
+    });
+    return `   ${prefix}${path}\n${lines.join('\n')}`;
+  }).join('\n');
+}
+
 /** The list of errors, newest first */
 export function formatList(entries, now = Date.now()) {
   return entries.map(entry => {
@@ -51,6 +67,7 @@ export function formatEntry(entry, now = Date.now()) {
     ['Why', entry.explanationWhy],
     ['Fix', entry.explanationFix],
     ['Example', entry.explanationExample && `\n${entry.explanationExample}`],
+    ['Changed when it was fixed', entry.fix && `\n${formatFix(entry.fix)}`],
     ['Output', entry.errorFull && `\n${entry.errorFull.trimEnd()}`],
   ].filter(([, value]) => value);
   return [
@@ -63,8 +80,10 @@ export function formatEntry(entry, now = Date.now()) {
 export function formatSeenBefore(earlier, commandName, now = Date.now()) {
   const [last] = earlier;
   const times = earlier.length === 1 ? 'once' : `${earlier.length} times`;
+  const fixed = earlier.find(entry => entry.fix);
   return `🔁 You've seen this before: ${times}, last ${timeAgo(last.timestamp, now)}.\n`
-    + `   Look back with: ${commandName} history --id ${last.id}`;
+    + (fixed ? `   What you changed when you fixed it:\n${chalk.reset(formatFix(fixed.fix))}\n` : '')
+    + `   Look back with: ${commandName} history --id ${(fixed ?? last).id}`;
 }
 
 /** The newest explanation saved with these entries, if any */

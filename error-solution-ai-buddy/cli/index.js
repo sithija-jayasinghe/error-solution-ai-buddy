@@ -17,6 +17,7 @@ import { Command } from 'commander';
 import { StringDecoder } from 'string_decoder';
 import { ErrorListener } from './error-listener.js';
 import { readCodeContext, shouldShowCode } from './code-context.js';
+import { copyFiles, FixMemory, savesFixes } from './fix-memory.js';
 import { Formatter } from './formatter.js';
 import { OutputAnalyzer, errorSignature } from './output-analyzer.js';
 import { formatEntry, formatList, formatSeenBefore, formatStats, savedExplanation } from './history-view.js';
@@ -24,7 +25,7 @@ import { initInstructions, initScript, isValidName, SHELLS } from './shell-init.
 import { spawnCommand, toExitCode } from './run-child.js';
 import { AIService } from '../backend/src/ai/ollama-service.js';
 import { GeminiService, GEMINI_DEFAULT_MODEL, GEMINI_KEY_URL } from '../backend/src/ai/gemini-service.js';
-import { HistoryService } from '../backend/src/services/history-service.js';
+import { HistoryService, keyOf } from '../backend/src/services/history-service.js';
 import { sanitizeError } from '../backend/src/services/sanitize.js';
 import chalk from 'chalk';
 import { createRequire } from 'module';
@@ -112,6 +113,7 @@ program
       console.log(`  Ollama Model:  ${chalk.yellow(CONFIG.ollamaModel)}`);
       console.log(`  Ollama URL:    ${chalk.gray(CONFIG.ollamaUrl)}`);
     }
+    console.log(`  Save fixes:    ${savesFixes() ? chalk.green('Yes') : chalk.red('No')}${chalk.gray(' (ERRBUDDY_SAVE_FIXES)')}`);
     console.log('');
   });
 
@@ -138,6 +140,12 @@ program
       console.log(initScript(shell, options.name));
     }
   });
+
+// Used by the "why" command: an explained command works again
+program
+  .command('mark-fixed', { hidden: true })
+  .argument('<command>')
+  .action(command => saveFixes(command));
 
 // History command
 program
@@ -186,6 +194,8 @@ program
 async function createExplainer(options) {
   const formatter = new Formatter();
   const history = new HistoryService();
+  const fixes = new FixMemory();
+  fixes.cleanUp();
 
   const provider = (options.provider || CONFIG.provider).toLowerCase();
   if (!PROVIDERS.includes(provider)) {
@@ -208,6 +218,7 @@ async function createExplainer(options) {
 
     const error = { ...analysis, fullText: text };
     const earlier = history.findSame(error);
+    const files = copyFiles(text, analysis);
 
     let explanation = analysis.localExplanation;
     if (aiAvailable) {
@@ -220,8 +231,22 @@ async function createExplainer(options) {
     if (earlier.length > 0) {
       console.log(chalk.magenta(formatSeenBefore(earlier, program.name())) + '\n');
     }
-    try { history.saveError(error, explanation, command); } catch {}
+    try {
+      const id = history.saveError(error, explanation, command);
+      fixes.remember({ id, key: keyOf(error), command, files });
+    } catch {}
   };
+}
+
+/**
+ * A command works again: save what changed since it failed
+ */
+function saveFixes(command) {
+  if (!savesFixes()) return;
+  try {
+    const history = new HistoryService();
+    for (const { id, fix } of new FixMemory().resolve(command)) history.saveFix(id, fix);
+  } catch {}  // Never in the way of the user's command
 }
 
 /**
@@ -268,6 +293,7 @@ async function runCommand(command, args, options) {
     env: { FORCE_COLOR: '1' }  // Preserve colors
   });
 
+  const fullCommand = [command, ...args].join(' ');
   const explainedAt = new Map();   // error signature -> when it was explained
   let explaining = Promise.resolve();  // explanations are printed one at a time
   let quietTimer = null;
@@ -281,7 +307,7 @@ async function runCommand(command, args, options) {
     if (last !== undefined && Date.now() - last < CONFIG.repeatAfterMs) return;
     explainedAt.set(signature, Date.now());
 
-    await explainError(found, [command, ...args].join(' '));
+    await explainError(found, fullCommand);
   };
 
   // Servers and watchers never exit, so explain their errors while they run,
@@ -334,6 +360,7 @@ async function runCommand(command, args, options) {
       // similar closing lines are not a new error
       const isNew = found && (explainedAt.size === 0 || output.hasStackTrace(found.text));
       if (isNew) await explain(found);
+      if (exitCode === 0 && explainedAt.size === 0) saveFixes(fullCommand);
     }
 
     // Exit with the same code as the child process

@@ -285,15 +285,31 @@ using Newtonsoft.Json;
   }
 };
 
+/** "at main (/app/a.js:3:5)" or "at /app/a.js:3:5". Folder names can contain brackets too. */
+function javaScriptFrames(errorText) {
+  return [...errorText.matchAll(/^\s+at (?:.*? \((?=.*\)\s*$)|async )?(.+?):(\d+):(\d+)\)?\s*$/gm)]
+    .filter(([, file]) => !file.startsWith('node:') && !file.startsWith('eval at '));
+}
+
+/**
+ * Every file an error mentions, starting with the one it is reported in
+ */
+export function filesInError(errorText, analysis) {
+  return [...new Set([
+    analysis.file,
+    ...javaScriptFrames(errorText).map(([, file]) => toFilePath(file)),
+    ...[...errorText.matchAll(/^\s*File "(.+?)", line \d+/gm)].map(([, file]) => file),  // Python
+    ...[...errorText.matchAll(/^(.+?)(?:\(\d+,\d+\)|:\d+:\d+ -)(?::)? error TS\d+/gm)].map(([, file]) => file),
+  ].filter(Boolean))];
+}
+
 /**
  * Find the line in the user's code: the first stack frame that is not inside
  * Node.js or a package. Syntax errors have no such frame, but Node.js prints
  * "/app/main.js:3" above them.
  */
 function findJavaScriptLocation(errorText) {
-  // "at main (/app/a.js:3:5)" or "at /app/a.js:3:5". Folder names can contain brackets too.
-  const frames = [...errorText.matchAll(/^\s+at (?:.*? \((?=.*\)\s*$)|async )?(.+?):(\d+):(\d+)\)?\s*$/gm)]
-    .filter(([, file]) => !file.startsWith('node:') && !file.startsWith('eval at '));
+  const frames = javaScriptFrames(errorText);
   const frame = frames.find(([, file]) => !file.includes('node_modules'));
   const header = errorText.match(/^((?:file:\/\/|\/|[A-Za-z]:\\).+?):(\d+)$/m);
   const [, file = null, line = null, column = null] = frame ?? header ?? frames[0] ?? [];

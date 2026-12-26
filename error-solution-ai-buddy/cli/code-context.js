@@ -35,6 +35,31 @@ function allowedPath(file, folder) {
 }
 
 /**
+ * Read a source file of the user's project, without secrets
+ * @returns {{path: string, lines: string[]} | null}
+ */
+export function readSourceFile(file, folder = process.cwd()) {
+  try {
+    const path = file && allowedPath(file, folder);
+    if (!path) return null;
+    const fullPath = resolve(realpathSync(folder), path);
+    const stats = statSync(fullPath);
+    if (!stats.isFile() || stats.size > MAX_FILE_SIZE) return null;
+
+    const content = readFileSync(fullPath, 'utf-8');
+    // A key block spans lines, so it would not be recognized line by line
+    if (content.includes('PRIVATE KEY-----')) return null;
+    return { path: path.split(sep).join('/'), lines: content.split(/\r?\n/).map(hidePrivate) };
+  } catch {
+    return null; // Moved, deleted or unreadable: go on without it
+  }
+}
+
+function hidePrivate(line) {
+  return redactSecrets(line).replace(/([\\/](?:Users|home)[\\/]+)[^\\/\s'"`]+/g, '$1[user]');
+}
+
+/**
  * Read the code around an error, with the failing line marked
  * @returns {{file: string, line: number, count: number, text: string} | null}
  */
@@ -42,28 +67,14 @@ export function readCodeContext({ file, line }, folder = process.cwd()) {
   const number = Number(line);
   if (!file || !Number.isInteger(number) || number < 1) return null;
 
-  try {
-    const path = allowedPath(file, folder);
-    if (!path) return null;
-    const fullPath = resolve(realpathSync(folder), path);
-    const stats = statSync(fullPath);
-    if (!stats.isFile() || stats.size > MAX_FILE_SIZE) return null;
+  const source = readSourceFile(file, folder);
+  if (!source || number > source.lines.length) return null;
 
-    const content = readFileSync(fullPath, 'utf-8');
-    // A key block can start above the lines we take, where it would not be recognized
-    if (content.includes('PRIVATE KEY-----')) return null;
-    const lines = content.split(/\r?\n/);
-    if (number > lines.length) return null;
-
-    const start = Math.max(0, number - 1 - LINES_AROUND);
-    const selected = lines.slice(start, number + LINES_AROUND);
-    const text = selected.map((code, index) => {
-      const current = start + index + 1;
-      const safe = redactSecrets(code).replace(/([\\/](?:Users|home)[\\/]+)[^\\/\s'"`]+/g, '$1[user]');
-      return `${current === number ? '>' : ' '} ${current} | ${safe.slice(0, MAX_LINE_LENGTH)}`;
-    }).join('\n');
-    return { file: path.split(sep).join('/'), line: number, count: selected.length, text };
-  } catch {
-    return null; // Moved, deleted or unreadable: explain the error without it
-  }
+  const start = Math.max(0, number - 1 - LINES_AROUND);
+  const selected = source.lines.slice(start, number + LINES_AROUND);
+  const text = selected.map((code, index) => {
+    const current = start + index + 1;
+    return `${current === number ? '>' : ' '} ${current} | ${code.slice(0, MAX_LINE_LENGTH)}`;
+  }).join('\n');
+  return { file: source.path, line: number, count: selected.length, text };
 }

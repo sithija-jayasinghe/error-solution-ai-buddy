@@ -14,11 +14,18 @@
 // Ctrl+C, stopped with kill, or paused with Ctrl+Z: not errors to explain
 const NOT_FAILURES = '130|143|146|147|148';
 
-/** Remember the command if it failed; forget it once it works */
+/**
+ * Remember the command if it failed; forget it once it works. If it was
+ * explained, save what fixed it, in the background so the prompt doesn't wait.
+ */
 const remember = `
   case "$cmd" in ''|NAME|'NAME '*) return $code ;; esac
   case "$code" in
-    0) if [ "$cmd" = "$__errbuddy_failed" ]; then __errbuddy_failed=''; fi ;;
+    0) if [ "$cmd" = "$__errbuddy_failed" ]; then __errbuddy_failed=''; fi
+       if [ "$cmd" = "$__errbuddy_explained" ]; then
+         __errbuddy_explained=''
+         (command error-solution-ai-buddy mark-fixed "$cmd" </dev/null >/dev/null 2>&1 &)
+       fi ;;
     ${NOT_FAILURES}) ;;
     *) __errbuddy_failed=$cmd; __errbuddy_code=$code ;;
   esac
@@ -42,7 +49,8 @@ NAME() {
   printf 'This runs the command again to read its error:\\n  %s\\nRun it? [y/N] ' "$__errbuddy_failed"
   read -r answer
   case "$answer" in
-    y|Y|yes|Yes) eval "$__errbuddy_failed" 2>&1 | command error-solution-ai-buddy --from-command "$__errbuddy_failed" "$@" ;;
+    y|Y|yes|Yes) __errbuddy_explained=$__errbuddy_failed
+      eval "$__errbuddy_failed" 2>&1 | command error-solution-ai-buddy --from-command "$__errbuddy_failed" "$@" ;;
     *) echo 'Not run.' ;;
   esac
 }
