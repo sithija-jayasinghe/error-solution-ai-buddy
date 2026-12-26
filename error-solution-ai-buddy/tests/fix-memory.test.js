@@ -27,7 +27,7 @@ const saved = () => JSON.parse(readFileSync(join(home, '.errbuddy', 'history.jso
 
 function run(args = [process.execPath, 'main.js'], { env = {}, cwd = folder } = {}) {
   return spawnSync(process.execPath, [CLI, '--offline', ...args], {
-    cwd, encoding: 'utf8', env: { ...process.env, HOME: home, USERPROFILE: home, ERRBUDDY_SAVE_FIXES: '', ...env },
+    cwd, encoding: 'utf8', env: { ...process.env, HOME: home, USERPROFILE: home, ERRBUDDY_SAVE_FIXES: '', FORCE_COLOR: '0', ...env },
   });
 }
 
@@ -131,7 +131,7 @@ describe('showing what fixed an error', () => {
 
   it('leaves out control characters', () => {
     const text = formatFix({ folder: '/a', files: [{ path: 'a.js', changes: ['+  a\x1b[2Jb'] }] }, '/a');
-    assert.ok(text.includes('+ a[2Jb'));
+    assert.ok(text.includes('+ a[2Jb'), text);
   });
 });
 
