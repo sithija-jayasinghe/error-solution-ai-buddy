@@ -37,6 +37,11 @@ function errorKey({ language, errorType, errorMessage, errorFull }) {
   return [language, errorType, message.replace(/\d+/g, '#')].join('|');
 }
 
+/** The key of an error that is not saved yet. Saved text is redacted, so this is too. */
+export function keyOf(error) {
+  return errorKey(redactEntry({ ...error, errorFull: error.fullText }));
+}
+
 export class HistoryService {
   constructor(filePath = null) {
     // Default location: ~/.errbuddy/history.json
@@ -141,6 +146,19 @@ export class HistoryService {
   }
 
   /**
+   * Save what fixed an error
+   * @param fix - {folder, files: [{path, changes}]}, without secrets
+   */
+  saveFix(id, fix) {
+    this.data = this.load();
+    const entry = this.data.errors.find(e => e.id === id);
+    if (entry) {
+      entry.fix = fix;
+      this.save();
+    }
+  }
+
+  /**
    * Get recent errors
    */
   getRecent(limit = 10) {
@@ -182,8 +200,7 @@ export class HistoryService {
    * Find earlier times this same error was saved, newest first
    */
   findSame(error) {
-    // Saved text is redacted, so redact this one before comparing
-    const key = errorKey(redactEntry({ ...error, errorFull: error.fullText }));
+    const key = keyOf(error);
     if (!key) return [];
     return this.load().errors.filter(e => errorKey(e) === key).reverse();
   }
