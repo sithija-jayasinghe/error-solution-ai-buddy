@@ -5,6 +5,8 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and
 
 ## [Unreleased]
 
+## [1.6.1] - 2026-12-26
+
 ### Fixed
 - `ERRBUDDY_SAVE_FIXES=off` now also hides fixes that were saved before it was turned off.
 
@@ -127,7 +129,8 @@ First release on npm.
 - Local error history in `~/.errbuddy/history.json`.
 - Options `--model`, `--offline` and `--no-ai`, and the `examples` and `config` commands.
 
-[Unreleased]: https://github.com/sithija-jayasinghe/error-solution-ai-buddy/compare/v1.6.0...HEAD
+[Unreleased]: https://github.com/sithija-jayasinghe/error-solution-ai-buddy/compare/v1.6.1...HEAD
+[1.6.1]: https://github.com/sithija-jayasinghe/error-solution-ai-buddy/compare/v1.6.0...v1.6.1
 [1.6.0]: https://github.com/sithija-jayasinghe/error-solution-ai-buddy/compare/v1.5.0...v1.6.0
 [1.5.0]: https://github.com/sithija-jayasinghe/error-solution-ai-buddy/compare/v1.4.1...v1.5.0
 [1.4.1]: https://github.com/sithija-jayasinghe/error-solution-ai-buddy/compare/v1.4.0...v1.4.1
